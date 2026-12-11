@@ -184,7 +184,7 @@ npm run verify:install
 
 `verify:artifacts` checks JSON, local Markdown links, selected secret patterns and Windows user-home paths in source/documentation. `verify:install` needs access to npm's registry. It creates an isolated temporary installation, builds it, runs its tests and audit, connects over stdio, generates an ERD and tests configuration backup/preservation without changing your global configuration.
 
-Run `npm run verify:workflow` before `npm run verify:gallery` to check the office scenario. [GitHub Actions](docs/ci.md) runs the checks on Windows/Node 24; [test reports](docs/reviews/review-report.md), [installation evidence](docs/reviews/install-verification.json), [gallery generation](docs/reviews/gallery-generation.json), and [browser evidence](docs/reviews/gallery-verification.json) are included.
+Run `npm run verify:workflow` before `npm run verify:gallery` to check the office scenario. [GitHub Actions](docs/ci.md) runs the checks on Windows and Ubuntu with Node 22 and 24; browser and release checks run on Windows. [test reports](docs/reviews/review-report.md), [installation evidence](docs/reviews/install-verification.json), [gallery generation](docs/reviews/gallery-generation.json), and [browser evidence](docs/reviews/gallery-verification.json) are included.
 
 The owner's [manual acceptance report](docs/reviews/manual-acceptance.json) records successful SVG import into Figma. The [release preparation report](docs/reviews/release-readiness.md) and [final review](docs/reviews/final-package-review.md) describe the checks and their scope.
 
@@ -192,6 +192,8 @@ Version v0.1.1 is available on [GitHub Releases](https://github.com/stiyanto/off
 
 ## License and contributions
 
-The project code uses the [Apache License 2.0](LICENSE). ISO reference files and personal skill packages are not distributed with the public source and are not covered by the project's license. Local AI instructions and `.env` files are also excluded from Git.
+The project code uses the [Apache License 2.0](LICENSE). Copyright and attribution are recorded in [NOTICE](NOTICE). ISO reference files and personal skill packages are not distributed with the public source and are not covered by the project's license. Local AI instructions and `.env` files are also excluded from Git.
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for local setup and checks, and [SECURITY.md](SECURITY.md) to report a vulnerability privately.
 
 To suggest a change, make a fork (your own copy), work on a branch, then open a pull request. Include a small example that reproduces the problem and the results of `npm run build` and `npm test`. The maintainer reviews changes, and required CI checks must pass before merging. Do not include customer records, internal company documents, credentials or global MCP configuration in code, examples, issues or pull requests.

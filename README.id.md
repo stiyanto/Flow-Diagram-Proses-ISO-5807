@@ -184,7 +184,7 @@ npm run verify:install
 
 `verify:artifacts` memeriksa JSON, tautan Markdown lokal, pola secret tertentu dan path profil pengguna Windows pada source/dokumentasi. `verify:install` memerlukan akses ke registry npm. Perintah itu membuat instalasi sementara terpisah, menjalankan build, tes dan audit, menghubungkan MCP melalui stdio, membuat ERD, serta menguji backup/preservasi konfigurasi tanpa mengubah konfigurasi globalmu.
 
-Jalankan `npm run verify:workflow` sebelum `npm run verify:gallery` untuk menguji skenario kantor. [GitHub Actions](docs/ci.md) menjalankan pemeriksaan pada Windows/Node 24. Bukti ada pada [laporan tes](docs/reviews/review-report.md), [instalasi](docs/reviews/install-verification.json), [generasi galeri](docs/reviews/gallery-generation.json), dan [browser](docs/reviews/gallery-verification.json).
+Jalankan `npm run verify:workflow` sebelum `npm run verify:gallery` untuk menguji skenario kantor. [GitHub Actions](docs/ci.md) menjalankan pemeriksaan pada Windows dan Ubuntu dengan Node 22 dan 24; pemeriksaan browser dan rilis hanya di Windows. Bukti ada pada [laporan tes](docs/reviews/review-report.md), [instalasi](docs/reviews/install-verification.json), [generasi galeri](docs/reviews/gallery-generation.json), dan [browser](docs/reviews/gallery-verification.json).
 
 Pemilik repo mengonfirmasi impor SVG ke Figma berjalan mulus dalam [laporan penerimaan manual](docs/reviews/manual-acceptance.json). [Persiapan rilis](docs/reviews/release-readiness.md) dan [review final](docs/reviews/final-package-review.md) menjelaskan pemeriksaan beserta cakupannya.
 
@@ -192,6 +192,8 @@ Versi v0.1.1 tersedia pada [GitHub Releases](https://github.com/stiyanto/office-
 
 ## Lisensi dan cara berkontribusi
 
-Kode proyek memakai [Apache License 2.0](LICENSE). PDF referensi ISO dan paket skill pribadi tidak disertakan dalam source publik serta tidak tercakup lisensi proyek. Panduan AI lokal dan file `.env` juga diabaikan Git.
+Kode proyek memakai [Apache License 2.0](LICENSE). Hak cipta dan atribusi dicatat di [NOTICE](NOTICE). PDF referensi ISO dan paket skill pribadi tidak disertakan dalam source publik serta tidak tercakup lisensi proyek. Panduan AI lokal dan file `.env` juga diabaikan Git.
+
+Baca [CONTRIBUTING.md](CONTRIBUTING.md) untuk persiapan lokal dan pemeriksaan, serta [SECURITY.md](SECURITY.md) untuk melaporkan kerentanan secara privat.
 
 Untuk mengusulkan perubahan, buat fork, yaitu salinan repo di akunmu sendiri. Kerjakan perubahan pada branch, lalu ajukan pull request. Sertakan contoh kecil yang menunjukkan masalah, perubahan yang terfokus, serta hasil `npm run build` dan `npm test`. Pengelola memeriksa perubahan, dan CI yang diwajibkan harus lulus sebelum perubahan digabungkan. Jangan memasukkan data pelanggan, dokumen internal kantor, kredensial atau konfigurasi MCP global ke kode, contoh, issue, maupun pull request.

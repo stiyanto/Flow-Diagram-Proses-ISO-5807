@@ -12,7 +12,8 @@
     "dist",
     "README.md",
     "README.id.md",
-    "LICENSE"
+    "LICENSE",
+    "NOTICE"
   ],
   "repository": {
     "type": "git",

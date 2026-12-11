@@ -1,6 +1,6 @@
 # Pemeriksaan otomatis GitHub Actions
 
-Workflow: `.github/workflows/ci.yml`. Dipicu push, pull request, dan workflow_dispatch; job `Windows / Node 24` memakai Windows runner dan Node 24.
+Workflow: `.github/workflows/ci.yml`. Dipicu push, pull request, dan workflow_dispatch; job matrix menjalankan Windows dan Ubuntu dengan Node 22 dan 24. Langkah Chrome/SVG/cetak, pembuatan ZIP source, dan verifikasi ZIP hanya berjalan di Windows.
 
 Urutan: install tanpa lifecycle script → build TypeScript → unit/integration tests → npm audit → workflow kantor → generasi galeri → Chrome/SVG/layer/cetak → instalasi terisolasi → pemeriksaan artefak publik → pembuatan ZIP source → checksum dan instalasi/tes dari isi ZIP. Bukti JSON, screenshot, contoh penggunaan dan paket disimpan sebagai artifact 14 hari, termasuk saat langkah sebelumnya gagal. Lihat log untuk membedakan bukti yang baru dibuat dan file contoh yang sudah ada.
 
