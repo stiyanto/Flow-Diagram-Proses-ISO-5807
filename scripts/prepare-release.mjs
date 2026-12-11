@@ -29,7 +29,7 @@ function powershell(script,env){return new Promise((resolve,reject)=>{
  child.stdout.on('data',d=>log+=d);child.stderr.on('data',d=>log+=d);child.on('error',reject);child.on('exit',code=>code===0?resolve(log):reject(new Error(log)));
 });}
 try{
- for(const file of ['README.md','LICENSE','CHANGELOG.md','package.json','package-lock.json','tsconfig.json','.gitignore'])await collect(file);
+ for(const file of ['README.md','README.id.md','LICENSE','CHANGELOG.md','package.json','package-lock.json','tsconfig.json','.gitignore'])await collect(file);
  for(const folder of ['src','scripts','tests','examples','docs','.github'])await collect(folder);
  files.sort();await mkdir(stage,{recursive:true});const entries=[];
  for(const file of files){

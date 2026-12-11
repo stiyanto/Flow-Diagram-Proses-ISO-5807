@@ -1,8 +1,8 @@
 {
-  "checked_at": "2026-12-11T14:24:10.425Z",
-  "text_files_scanned": 164,
+  "checked_at": "2026-12-11T15:43:03.249Z",
+  "text_files_scanned": 174,
   "json_files_parsed": 22,
-  "local_markdown_links_checked": 159,
+  "local_markdown_links_checked": 261,
   "secret_patterns": "GitHub/OpenAI token shapes and private-key headers",
   "personal_paths": "Windows user home paths",
   "failures": [],

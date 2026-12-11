@@ -12,7 +12,7 @@ async function walk(folder){
  }
  return result;
 }
-const files=['README.md','CHANGELOG.md','package.json','package-lock.json'].map(f=>path.join(root,f));
+const files=['README.md','README.id.md','CHANGELOG.md','package.json','package-lock.json'].map(f=>path.join(root,f));
 for(const folder of ['src','scripts','tests','examples','docs','.github'])files.push(...await walk(path.join(root,folder)));
 const textFiles=files.filter(f=>/\.(?:md|json|ts|mjs|svg|html|yml|yaml)$/.test(f));
 const secretPattern=/(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{40,}|sk-(?:proj-)?[A-Za-z0-9_-]{32,}|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----)/;

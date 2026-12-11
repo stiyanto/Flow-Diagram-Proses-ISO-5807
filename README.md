@@ -1,73 +1,22 @@
-# Flow Diagram Proses — ISO 5807
+# Flow Diagram Proses: ISO 5807
 
-MCP server lokal untuk membuat diagram proses, arsitektur, interaksi, dan data. Hasilnya berupa **SVG vektor yang dapat diedit di Figma** dan **HTML untuk cetak/PDF**. Layout disusun otomatis dengan garis ortogonal dan pemeriksaan geometri.
+[English](README.md) | [Bahasa Indonesia](README.id.md)
 
-![Delapan contoh diagram](docs/gallery/overview.png)
+Create flowcharts, system architecture diagrams, sequence diagrams, and ERDs through your AI assistant. This local MCP server arranges the diagram, checks the connections, and saves SVG files you can edit in Figma or HTML files you can print.
 
-**[Buka galeri interaktif](docs/gallery/index.html)** · [Panduan galeri](docs/gallery/README.md) · [Hasil review dan pengujian](docs/reviews/review-report.md)
+MCP lets an AI application call tools on your computer. This project provides the diagram tools; you use them through an application such as Claude Desktop, Claude Code, Gemini CLI, or Antigravity.
 
-Untuk memakai filter galeri, unduh/clone repo lalu buka `docs/gallery/index.html` di browser. GitHub menampilkan sumber HTML; pratinjau gambar dan SVG tetap dapat dibuka langsung di repo.
+![Eight diagram examples](docs/gallery/overview.png)
 
-## Diagram yang tersedia
+[Browse the examples](docs/gallery/README.md) | [Interactive gallery](docs/gallery/index.html) | [Review and test results](docs/reviews/review-report.md)
 
-Ada **5 keluarga diagram dengan 8 tampilan utama**. Empat di antaranya merupakan tampilan arsitektur.
+The CRM examples use a design that is still in development, with the owner's permission. They contain no real customer records. The diagrams describe a sample design, not a verified production deployment. Existing sample labels are in Indonesian; tell your assistant which language you want for a new diagram.
 
-| Tampilan | Kegunaan | Contoh SVG |
-| :--- | :--- | :--- |
-| 1. System flowchart teknis | Input/output, proses, keputusan, penyimpanan, dan jalur kegagalan sistem | [Proposal CRM](examples/technical-review/crm-proposal-system.svg) |
-| 2. Swimlane nonteknis | Aktivitas bisnis, pemilik tugas, serah-terima, persetujuan, dan revisi | [Persetujuan CRM](examples/business-review/crm-proposal-swimlane.svg) |
-| 3. Architecture: Context | Sistem utama, pengguna, dan sistem eksternal yang berinteraksi | [Context CRM](examples/architecture-review/crm-context.svg) |
-| 4. Architecture: Container | Aplikasi, layanan, penyimpanan, dan hubungan dalam satu sistem | [Container CRM](examples/architecture-review/crm-container.svg) |
-| 5. Architecture: Component | Tanggung jawab dan dependensi bagian di dalam satu container aplikasi | [Component CRM](examples/architecture-review/crm-component.svg) |
-| 6. Architecture: Deployment | Lingkungan, deployment node bertingkat, dan lokasi instance software | [Deployment CRM](examples/architecture-review/crm-deployment.svg) |
-| 7. Sequence | Urutan panggilan, balasan eksplisit, dan pesan asinkron pada satu skenario | [Sequence CRM](examples/sequence-review/crm-proposal-sequence.svg) |
-| 8. ERD | Entity/tabel, kolom, PK/FK/UK, nullability, serta kardinalitas Crow’s Foot | [ERD CRM](examples/erd-review/crm-commercial-erd.svg) |
+## Install on Windows
 
-Flowchart mengacu pada **ISO 5807:1985**. Arsitektur menggunakan **C4-inspired**, Sequence menggunakan **UML-inspired**, dan ERD menggunakan **Crow’s Foot**. Metadata kendali dokumen ISO 9001 bersifat opsional. Proyek ini bukan alat sertifikasi ISO.
+You need Node.js 24 or newer, npm, and an AI application that supports MCP servers over stdio. Installation and automatic registration have been tested on Windows. The download is source code, so you need to install its dependencies and build it first.
 
-Enam template awal juga tersedia melalui `get_flowchart_template`: `iso9001_sop_swimlane`, `program_flowchart`, `system_flowchart`, `data_flowchart`, `program_network`, dan `system_resources`. Ini template tambahan dalam generator flowchart, bukan enam keluarga baru. `data_flowchart` di sini bukan editor DFD formal.
-
-## Cara kerja
-
-1. Saat permintaan baru, AI memanggil `get_flowchart_brief` dan menanyakan pilihan yang belum diberikan: jenis diagram, tampilan arsitektur bila relevan, ukuran/orientasi kertas, serta warna.
-2. AI membaca sumber atau mewawancarai pengguna tentang batas diagram, peran/komponen/tabel, hubungan, keputusan, dan aturan bisnis. Preferensi dipakai kembali untuk revisi.
-3. Spec JSON diperiksa terhadap schema dan aturan jenis diagram. Generator menyusun posisi, merutekan garis, menempatkan label, dan memeriksa geometri.
-4. SVG dan HTML disimpan ke direktori pilihan. Buka SVG di Figma atau editor vektor lain; buka HTML di browser untuk tombol **Download SVG** dan **Print / PDF**.
-
-Contoh permintaan:
-
-> Buat swimlane persetujuan pembelian. Tanyakan informasi proses yang masih kurang. Gunakan A3 portrait, profil A corporate, dan simpan SVG serta HTML di folder output proyek.
-
-> Buat ERD dari schema database ini. Tampilkan PK, FK, UK, nullability dan kardinalitas. Gunakan A3 landscape dan profil B. Jangan mengasumsikan minimum anak wajib tanpa aturan bisnis.
-
-## Warna
-
-![Empat profil warna dengan simbol nyata](docs/gallery/colors.svg)
-
-| Profil wawancara | Gaya | Pemakaian |
-| :--- | :--- | :--- |
-| A | Corporate formal: putih, slate, aksen navy | Rekomendasi dokumen kantor; tema default `corporate` |
-| B | Hitam-putih | SOP dan cetak monokrom; tema `iso-monochrome` |
-| C | Sage: hijau tenang, teks gelap | Aksen terbatas; `corporate` dengan `custom_theme` |
-| D | Colorful | Kebutuhan pribadi, dipilih secara eksplisit; tema `colorful` |
-
-Warna brand dapat diberikan lewat `custom_theme`: `accent`, `stroke`, `text`, `background` berupa warna hex, dan `font_family`. Profil A–D dipetakan oleh tool wawancara ke opsi generator; parameter generator `theme` menerima `corporate`, `iso-monochrome`, atau `colorful`.
-
-## Ukuran dan orientasi kertas
-
-![Perbandingan ukuran kertas](docs/gallery/paper-sizes.svg)
-
-| Kertas | Portrait | Landscape | Saran |
-| :--- | :--- | :--- | :--- |
-| A4 | 210 × 297 mm | 297 × 210 mm | Diagram singkat |
-| A3 | 297 × 420 mm | 420 × 297 mm | Proses rinci atau banyak peran |
-| F4 | 215 × 330 mm | 330 × 215 mm | Kebutuhan formulir kantor; cocokkan dengan printer |
-
-Pilih `A4-portrait`, `A4-landscape`, `A3-portrait`, `A3-landscape`, `F4-portrait`, `F4-landscape`, atau `auto`. F4 memakai definisi ukuran proyek ini. Mode otomatis memilih orientasi berdasarkan dimensi diagram, lalu A4/A3 berdasarkan skala. Margin cetak 8 mm; HTML menyesuaikan diagram pada satu lembar. Jika ada `density_warning`, gunakan lembar lebih besar atau pecah diagram. Portrait biasanya cocok untuk proses memanjang; landscape cocok untuk banyak kolom, lifeline, atau tabel. Default ERD adalah A3 landscape.
-
-## Instalasi
-
-Memerlukan **Node.js 24+**, npm, dan aplikasi MCP dengan transport stdio. Pengujian instalasi dan registrasi otomatis dilakukan di Windows.
+Open a terminal in the folder where you keep projects, then run:
 
 ```powershell
 git clone https://github.com/stiyanto/Flow-Diagram-Proses-ISO-5807.git
@@ -77,18 +26,92 @@ npm run build
 npm test
 ```
 
-Pasang ke konfigurasi global Windows:
+Register the server with your MCP applications:
 
 ```powershell
 npm run register
 npm run register -- --check
 ```
 
-Registrar mendukung Gemini CLI, Antigravity, Claude Code, dan Claude Desktop. Entri lain dipertahankan; konfigurasi lama dibackup, dan backup pertama tidak ditimpa pada registrasi berikutnya. `--check` hanya memeriksa status/path tanpa mengubah konfigurasi atau menampilkan secret.
+The registrar supports Gemini CLI, Antigravity, Claude Code, and Claude Desktop. It keeps other MCP entries and backs up existing configuration files. Registering again keeps the first backup. The `--check` command reports whether the configuration points to this checkout, without changing it or displaying credentials.
 
-Konfigurasi menunjuk ke checkout lokal. Pertahankan lokasi folder, jalankan `npm run build` setelah memperbarui kode, lalu restart aplikasi MCP agar tool baru terbaca. Registrasi config yang cocok belum membuktikan bahwa setiap UI aplikasi sudah memuat ulang server.
+Restart your MCP application after registration. Keep the project in a permanent location: the configuration points directly to its `dist/index.js`. If you move the folder, build and register it again. After a code update, rebuild and restart the application. A matching configuration path does not by itself prove that the application's UI has reloaded the server.
 
-Untuk klien stdio lain, tambahkan entri manual sesuai format aplikasinya. Contoh umum, ganti kedua path absolut:
+If PowerShell blocks `npm.ps1`, use `npm.cmd` in place of `npm` for the same commands. See [troubleshooting](docs/troubleshooting.md) if the tools do not appear.
+
+## Make your first diagram
+
+Ask your connected assistant:
+
+> Create a swimlane diagram for a purchase approval process. Ask me for any missing process details. Use A3 portrait and corporate color profile A. Save both SVG and HTML in the project's output folder.
+
+For a database diagram:
+
+> Create an ERD from this database schema. Show primary keys, foreign keys, unique fields, and whether a field may be empty. Use A3 landscape and profile B. Ask about business rules before assuming that every parent must have a child record.
+
+The assistant asks for choices you have not supplied: diagram type, architecture view where relevant, paper size and orientation, and colors. It then collects the process steps, roles, decisions and revision paths, or the systems/tables and their relationships. It reuses your preferences for revisions.
+
+The server checks the JSON description, arranges the shapes, routes connections with 90° corners and places labels. Open the resulting SVG in Figma or another vector editor. Open the HTML in a browser and use **Download SVG** or **Print / PDF**. Tell the assistant where to save the files.
+
+## Choose a diagram
+
+There are five diagram families and eight main views. The architecture family has four views.
+
+| Diagram | Use it to show | SVG example |
+| :--- | :--- | :--- |
+| Technical system flowchart | How a system handles input, decisions, storage, output and failures | [CRM proposal](examples/technical-review/crm-proposal-system.svg) |
+| Business swimlane | Who does each task and where work moves between people | [CRM approval](examples/business-review/crm-proposal-swimlane.svg) |
+| Architecture: Context | Who uses a system and which external systems it connects to | [Context](examples/architecture-review/crm-context.svg) |
+| Architecture: Container | The applications, services and data stores within a system | [Container](examples/architecture-review/crm-container.svg) |
+| Architecture: Component | Responsibilities and dependencies inside one application container | [Component](examples/architecture-review/crm-component.svg) |
+| Architecture: Deployment | Where software instances run and how they are placed within environments | [Deployment](examples/architecture-review/crm-deployment.svg) |
+| Sequence | The order of calls, explicit replies and asynchronous messages in one scenario | [Sequence](examples/sequence-review/crm-proposal-sequence.svg) |
+| ERD | Tables, fields, keys and the allowed number of related records | [ERD](examples/erd-review/crm-commercial-erd.svg) |
+
+Here, container means an application or data store, such as a web application or database.
+
+Flowchart symbols refer to ISO 5807:1985. Architecture uses C4-inspired notation, Sequence uses a basic UML-inspired notation, and ERD uses Crow's Foot. Flowcharts can include ISO 9001 document-control information, such as the document ID and revision. This project does not certify ISO compliance.
+
+Six starter templates are available through `get_flowchart_template`: `iso9001_sop_swimlane`, `program_flowchart`, `system_flowchart`, `data_flowchart`, `program_network`, and `system_resources`. They are templates within the flowchart generator. `data_flowchart` is not a formal DFD editor.
+
+## Choose colors
+
+![Four color profiles](docs/gallery/colors.svg)
+
+| Profile | Appearance | Suggested use |
+| :--- | :--- | :--- |
+| A | White background, slate lines and navy accents | Office documents; default `corporate` theme |
+| B | Black and white | SOPs and monochrome printing; `iso-monochrome` theme |
+| C | Muted sage green with dark text | Documents that need a restrained color accent; `corporate` with `custom_theme` |
+| D | Different colors for different symbols | Personal work when you explicitly choose it; `colorful` theme |
+
+You can supply brand colors through `custom_theme`. The fields `accent`, `stroke`, `text`, and `background` accept hex colors; `font_family` sets the font. The interview maps profiles A-D to generator options. The generator's `theme` field accepts `corporate`, `iso-monochrome`, or `colorful`.
+
+## Choose paper size and orientation
+
+![Paper sizes and orientations](docs/gallery/paper-sizes.svg)
+
+Portrait is the tall layout. Landscape is the wide layout. Start with A4 for a short flow and A3 for a detailed diagram or several roles.
+
+| Paper | Portrait | Landscape | Suggested use |
+| :--- | :--- | :--- | :--- |
+| A4 | 210 × 297 mm | 297 × 210 mm | Short flows |
+| A3 | 297 × 420 mm | 420 × 297 mm | More detail, roles or columns |
+| F4 | 215 × 330 mm | 330 × 215 mm | Office forms; check your printer's supported size |
+
+Use `A4-portrait`, `A4-landscape`, `A3-portrait`, `A3-landscape`, `F4-portrait`, `F4-landscape`, or `auto`. F4 uses the dimensions shown here. Automatic sizing chooses an orientation from the diagram's dimensions, then A4 or A3 based on scale. ERD defaults to A3 landscape.
+
+The print margin is 8 mm. HTML fits the diagram onto one sheet. If you receive a `density_warning`, choose a larger sheet or split the diagram. Tall flows often suit portrait; many columns, participants or tables often suit landscape. Changing paper size does not fix intersecting connections.
+
+## Explore the examples
+
+Open `docs/gallery/index.html` locally to use the gallery filters and orientation buttons. GitHub shows HTML source instead of running the gallery; the [gallery guide](docs/gallery/README.md), PNGs and SVGs can be viewed on GitHub.
+
+The [office walkthrough](examples/usage-review/README.md) follows a diagram from the first questions through validation, a rejected edit, a corrected revision and printing. Additional procurement examples cover the [overview](examples/purchase-approval.svg), [request](examples/01-request-authorization.svg), [sourcing](examples/02-sourcing-purchase-order.svg), and [payment](examples/03-receiving-invoice-payment.svg).
+
+## Connect another MCP application
+
+For another client that supports stdio, add an entry in the format that client expects. This common `mcpServers` example uses placeholder paths; replace both with absolute paths on your machine:
 
 ```json
 {
@@ -101,22 +124,22 @@ Untuk klien stdio lain, tambahkan entri manual sesuai format aplikasinya. Contoh
 }
 ```
 
-`node dist/index.js` menjalankan server stdio dan menunggu JSON-RPC; tidak membuka halaman web.
+Running `node dist/index.js` starts a server that waits for MCP JSON-RPC messages over stdio. It does not open a website.
 
-## Tool MCP
+## Tools and export options
 
-| Tool | Fungsi |
+| Tool | What it does |
 | :--- | :--- |
-| `get_flowchart_brief` | Wawancara dan pemetaan jenis, kertas/orientasi, warna A–D/custom |
-| `list_iso_symbols` | Katalog simbol dan kompatibilitas menurut jenis flowchart |
-| `get_flowchart_template` | Enam template flowchart awal |
-| `validate_flowchart` | Validasi struktur dan panduan ISO untuk flowchart |
-| `generate_flowchart` | Membuat flowchart teknis atau swimlane |
-| `generate_system_architecture` | Membuat Context, Container, Component, atau Deployment |
-| `generate_sequence_diagram` | Membuat interaksi Sequence dasar |
-| `generate_erd` | Membuat ERD Crow’s Foot dengan validasi kunci dan kardinalitas |
+| `get_flowchart_brief` | Collects diagram, paper and color preferences that are still missing |
+| `list_iso_symbols` | Lists symbols and the flowchart types that allow them |
+| `get_flowchart_template` | Returns one of the six starter templates |
+| `validate_flowchart` | Checks flowchart structure and ISO guidance |
+| `generate_flowchart` | Creates a technical flowchart or business swimlane |
+| `generate_system_architecture` | Creates Context, Container, Component or Deployment views |
+| `generate_sequence_diagram` | Creates a basic Sequence diagram |
+| `generate_erd` | Creates a Crow's Foot ERD and checks keys and relationships |
 
-Generator menerima `{ "spec": { ... }, "options": { ... } }`. Gunakan JSON di [galeri](docs/gallery/README.md) sebagai contoh spec masing-masing. Opsi bersama:
+Generators accept `{ "spec": { ... }, "options": { ... } }`. The `spec` describes the diagram. Use the JSON examples in the [gallery](docs/gallery/README.md) as a starting point. Shared export options look like this:
 
 ```json
 {
@@ -129,19 +152,21 @@ Generator menerima `{ "spec": { ... }, "options": { ... } }`. Gunakan JSON di [g
 }
 ```
 
-`output_format`: `both`, `svg`, atau `html`. Tanpa `output_dir`, output disimpan di working directory server. `return_inline: true` menambahkan SVG/HTML ke respons tool. `strict_iso` dan `show_iso_codes` khusus generator flowchart. Respons generator memuat path output, ukuran kertas, dan hasil pemeriksaan geometri.
+`output_format` accepts `both`, `svg`, or `html`. Without `output_dir`, files go into the server's working directory. Setting `return_inline: true` also includes SVG/HTML in the tool response. `strict_iso` and `show_iso_codes` apply to the flowchart generator. Generator responses include output paths, paper size and geometry results.
 
-## Batas model dan keamanan
+## Limits and file handling
 
-- `repetitive: true` dan `overlay_labels` berisi label belum didukung. Generator menolaknya dengan pesan jelas; gunakan node dokumen terpisah agar salinan dan maknanya tetap terlihat.
-- ERD mendukung satu PK per entity dan FK/UK satu kolom. Many-to-many memakai entity penghubung. Composite key dan FK polimorfik belum didukung. Minimum anak 1 memerlukan `constraint_note` yang tampil pada gambar; FK saja tidak menegakkannya. Lihat [contoh ERD](examples/erd-review/README.md).
-- Sequence adalah subset dasar: panggilan, balasan berpasangan, dan pesan asinkron; belum mendukung self-call, activation bar, atau combined fragment `alt/loop/par`.
-- Arsitektur memisahkan empat lingkup tampilan. Diagram contoh memuat pilihan rancangan konseptual, bukan bukti topology produksi.
-- Batas utama: flowchart 200 node/600 edge, arsitektur 100 node/300 relasi, ERD 20 entity/30 kolom per entity/60 relasi. Model yang terlalu padat dapat ditolak bila routing tidak lolos pemeriksaan. Pemeriksaan otomatis tetap perlu dilengkapi review visual dan makna bisnis.
-- Server berjalan lokal melalui stdio, tanpa layanan HTTP atau kredensial cloud. Output ditulis ke direktori yang dipilih pemanggil; gunakan direktori kerja tepercaya. Nama file dinormalisasi dan target file symlink ditolak. Penulisan dapat mengganti file biasa dengan nama sama. Semua target diperiksa sebelum menulis, konten dipersiapkan di file sementara, dan perubahan yang sudah diterapkan dipulihkan jika ekspor pasangan gagal. Ini bukan transaksi tahan crash atau sandbox terhadap perubahan file serentak oleh proses lain. Jika pemulihan gagal karena error filesystem, lokasi backup ditampilkan.
-- Teks di-escape, karakter XML tidak sah ditolak, dan HTML ekspor memakai CSP dengan nonce. SVG memakai grup bernama dan tidak memakai `foreignObject`, `marker`, atau `filter`.
+- Stacked copies using `repetitive: true` or nonempty `overlay_labels` are not supported. The generator rejects them with an explanation. Use separate document nodes with their own labels.
+- ERD supports one primary key per entity and single-column primary/foreign/unique keys. Represent many-to-many relationships with a linking entity. Composite and polymorphic keys are not supported. A minimum of one child requires an explicit `constraint_note` on the image; a foreign key alone cannot enforce that rule. See the [ERD example](examples/erd-review/README.md).
+- Sequence supports calls, paired replies and asynchronous messages. Self-calls, activation bars, and combined fragments such as `alt/loop/par` are not supported.
+- Architecture separates the four view scopes. Sample diagrams show design choices, not a verified production topology.
+- Limits are 200 nodes/600 edges for flowcharts, 100 nodes/300 relationships for architecture, and 20 entities/30 columns per entity/60 relationships for ERD. A crowded model may be rejected when routing fails its checks. Review both the drawing and its business meaning before using it as an official procedure.
 
-## Pengujian dan regenerasi contoh
+The server processes diagrams locally over stdio. It does not run an HTTP service or need cloud credentials. It writes to the caller's chosen directory, normalizes filenames, and rejects symbolic-link targets. An ordinary file with the same name can be replaced. It checks all destinations, stages the output, and restores committed changes if a paired export fails. The system cannot guarantee recovery after a crash or stop another process from changing the files. If restoration fails, the error identifies the retained backup.
+
+Text is escaped and invalid XML characters are rejected. Exported HTML uses a Content Security Policy (CSP) with a nonce, a value that allows its own script to run. SVG uses named groups and avoids `foreignObject`, `marker`, and `filter`.
+
+## Check the project and prepare a source package
 
 ```powershell
 npm run build
@@ -153,20 +178,18 @@ npm run verify:artifacts
 npm run verify:install
 ```
 
-`gallery` membuat ulang delapan SVG/HTML, galeri, warna, dan ukuran kertas melalui MCP. `verify:gallery` memerlukan Google Chrome (atau variabel `CHROME_PATH`); menguji galeri, kontrol ekspor, mobile, membuat PNG, serta PDF uji cetak lokal. `verify:artifacts` memeriksa JSON, tautan Markdown lokal, pola token/private key, dan path profil Windows pada source/dokumentasi. `verify:install` memerlukan internet untuk npm: membuat instalasi sementara terisolasi, build, audit, handshake stdio, generasi ERD, dan pengujian registrasi/backup tanpa mengubah konfigurasi global pengguna.
+`gallery` rebuilds all eight SVG/HTML examples, the gallery and the paper/color visuals through MCP. `verify:gallery` needs Google Chrome, or a `CHROME_PATH` pointing to its executable. It checks images, export controls, mobile layout and printing, and produces PNGs and a local PDF print check.
 
-Bukti hasil tersedia di [laporan review](docs/reviews/review-report.md), [instalasi](docs/reviews/install-verification.json), [generasi galeri](docs/reviews/gallery-generation.json), dan [browser](docs/reviews/gallery-verification.json). Contoh tambahan pengadaan: [ringkasan](examples/purchase-approval.svg), [permintaan](examples/01-request-authorization.svg), [sourcing](examples/02-sourcing-purchase-order.svg), dan [pembayaran](examples/03-receiving-invoice-payment.svg).
+`verify:artifacts` checks JSON, local Markdown links, selected secret patterns and Windows user-home paths in source/documentation. `verify:install` needs access to npm's registry. It creates an isolated temporary installation, builds it, runs its tests and audit, connects over stdio, generates an ERD and tests configuration backup/preservation without changing your global configuration.
 
-## Uji penggunaan, CI, dan rilis
+Run `npm run verify:workflow` before `npm run verify:gallery` to check the office scenario. [GitHub Actions](docs/ci.md) runs the checks on Windows/Node 24; [test reports](docs/reviews/review-report.md), [installation evidence](docs/reviews/install-verification.json), [gallery generation](docs/reviews/gallery-generation.json), and [browser evidence](docs/reviews/gallery-verification.json) are included.
 
-[Contoh pemakaian dari awal sampai revisi](examples/usage-review/README.md) mencatat intake, preferensi yang dipertahankan, penolakan revisi salah tanpa menulis file, serta hasil cetak. Jalankan `npm run verify:workflow` kemudian `npm run verify:gallery`.
+The owner's [manual acceptance report](docs/reviews/manual-acceptance.json) records successful SVG import into Figma. The [release preparation report](docs/reviews/release-readiness.md) and [final review](docs/reviews/final-package-review.md) describe the checks and their scope.
 
-[GitHub Actions](docs/ci.md) menyiapkan build, tes, audit, contoh, browser, instalasi bersih dan artefak pada Windows/Node 24. Workflow mulai berjalan setelah dipush. [Troubleshooting](docs/troubleshooting.md) menjelaskan kendala instalasi, Figma, label dan layout.
+Version v0.1.1 is available on [GitHub Releases](https://github.com/stiyanto/Flow-Diagram-Proses-ISO-5807/releases/tag/v0.1.1). Read the [changelog](CHANGELOG.md) and [release notes](docs/releases/v0.1.1.md). To build a local source ZIP with checksums and an internal manifest, run `npm run release:prepare` on Windows PowerShell. The ZIP needs dependency installation and a build on the receiving machine. Run `npm run verify:release` to check its checksum and run installation/tests from that ZIP. These commands do not publish a release.
 
-[Hasil persiapan rilis dan penerimaan](docs/reviews/release-readiness.md) mencatat bukti pengujian. Impor Figma telah dikonfirmasi lulus oleh pengguna; lihat [penerimaan manual](docs/reviews/manual-acceptance.json). Versi terbaru **v0.1.1** tersedia melalui [GitHub Release](https://github.com/stiyanto/Flow-Diagram-Proses-ISO-5807/releases/tag/v0.1.1): [CHANGELOG](CHANGELOG.md), [catatan rilis](docs/releases/v0.1.1.md), dan [review final](docs/reviews/final-package-review.md). `npm run release:prepare` membuat source ZIP di folder `release/` dengan checksum serta manifest internal; Windows PowerShell diperlukan. ZIP memerlukan npm install/build di mesin tujuan. Jalankan `npm run verify:release` untuk memeriksa checksum dan menguji instalasi serta suite tes dari isi ZIP tersebut. Perintah ini tidak menerbitkan rilis.
+## License and contributions
 
-## Lisensi dan kontribusi
+The project code uses the [Apache License 2.0](LICENSE). ISO reference files and personal skill packages are not distributed with the public source and are not covered by the project's license. Local AI instructions and `.env` files are also excluded from Git.
 
-Kode proyek berlisensi [Apache License 2.0](LICENSE). File referensi ISO dan paket skill pribadi tidak didistribusikan bersama source publik; lisensi proyek tidak mencakup materi pihak ketiga tersebut. Panduan AI lokal dan file `.env` juga diabaikan oleh Git.
-
-Untuk kontribusi, sertakan contoh input yang dapat direproduksi, perubahan terfokus, dan hasil `npm run build` serta `npm test`. Jangan memasukkan data operasional, konfigurasi global, atau secret.
+To suggest a change, make a fork (your own copy), work on a branch, then open a pull request. Include a small example that reproduces the problem and the results of `npm run build` and `npm test`. The maintainer reviews changes, and required CI checks must pass before merging. Do not include customer records, internal company documents, credentials or global MCP configuration in code, examples, issues or pull requests.
