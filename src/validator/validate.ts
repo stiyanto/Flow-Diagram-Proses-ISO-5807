@@ -98,9 +98,14 @@ export function validateAndNormalizeSpec(
     connectorGroups.set(key, [...(connectorGroups.get(key) ?? []), node]);
   }
   for (const [key, group] of connectorGroups) {
-    const outgoing = group.filter((node) => edges.some((edge) => edge.source === node.id && edge.target !== node.id));
-    const incoming = group.filter((node) => edges.some((edge) => edge.target === node.id && edge.source !== node.id));
-    if (!key || !outgoing.length || !incoming.length) {
+    const degrees = group.map((node) => ({
+      node,
+      inDegree: edges.filter((edge) => edge.target === node.id).length,
+      outDegree: edges.filter((edge) => edge.source === node.id).length,
+    }));
+    const hasOutgoingOnly = degrees.some(({ inDegree, outDegree }) => inDegree === 0 && outDegree > 0);
+    const hasIncomingOnly = degrees.some(({ inDegree, outDegree }) => inDegree > 0 && outDegree === 0);
+    if (!key || !hasOutgoingOnly || !hasIncomingOnly) {
       for (const node of group) add({ code: 'UNPAIRED_CONNECTOR', severity: 'error', clause: '9.4.1', message: 'Connector must have a matching identifier or label and pair in the opposite flow direction.', target_id: node.id }, true);
     }
   }

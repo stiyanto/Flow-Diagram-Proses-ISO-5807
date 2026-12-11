@@ -65,6 +65,34 @@ describe('validateAndNormalizeSpec', () => {
     expect(unpaired.errors.some((issue) => issue.code === 'UNPAIRED_CONNECTOR')).toBe(true);
   });
 
+  it('does not let bidirectional connectors satisfy either side of a pair', () => {
+    const bothWays = validateAndNormalizeSpec(spec({
+      nodes: [{ id: 'c', symbol: 'connector', label: 'A', identifier: 'A' }, { id: 'p', symbol: 'process', label: 'P' }],
+      edges: [{ source: 'p', target: 'c' }, { source: 'c', target: 'p' }],
+    }), { strict_iso: true });
+    expect(bothWays.errors.some((issue) => issue.code === 'UNPAIRED_CONNECTOR')).toBe(true);
+
+    const mixedWithoutIncomingOnly = validateAndNormalizeSpec(spec({
+      nodes: [
+        { id: 'both', symbol: 'connector', label: 'A', identifier: 'A' },
+        { id: 'out', symbol: 'connector', label: 'A', identifier: 'A' },
+        { id: 'p', symbol: 'process', label: 'P' },
+      ],
+      edges: [{ source: 'p', target: 'both' }, { source: 'both', target: 'p' }, { source: 'out', target: 'p' }],
+    }), { strict_iso: true });
+    expect(mixedWithoutIncomingOnly.errors.some((issue) => issue.code === 'UNPAIRED_CONNECTOR')).toBe(true);
+
+    const mixedWithoutOutgoingOnly = validateAndNormalizeSpec(spec({
+      nodes: [
+        { id: 'both', symbol: 'connector', label: 'A', identifier: 'A' },
+        { id: 'in', symbol: 'connector', label: 'A', identifier: 'A' },
+        { id: 'p', symbol: 'process', label: 'P' },
+      ],
+      edges: [{ source: 'p', target: 'both' }, { source: 'both', target: 'p' }, { source: 'p', target: 'in' }],
+    }), { strict_iso: true });
+    expect(mixedWithoutOutgoingOnly.errors.some((issue) => issue.code === 'UNPAIRED_CONNECTOR')).toBe(true);
+  });
+
   it('extracts connected annotation nodes, rejects isolated ones, and aligns direction to swimlane orientation', () => {
     const result = validateAndNormalizeSpec(spec({
       direction: 'DOWN', swimlane_orientation: 'horizontal', swimlanes: [{ id: 'lane', title: 'Team' }],
