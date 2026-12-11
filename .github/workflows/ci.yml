@@ -14,9 +14,14 @@ concurrency:
 
 jobs:
   quality:
-    name: Windows / Node 24
-    runs-on: windows-latest
-    timeout-minutes: 20
+    name: ${{ matrix.os }} / Node ${{ matrix.node }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+        node: ['22', '24']
     defaults:
       run:
         shell: pwsh
@@ -28,7 +33,7 @@ jobs:
       - name: Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: '24'
+          node-version: ${{ matrix.node }}
           cache: npm
       - name: Install without lifecycle scripts
         run: npm ci --ignore-scripts
@@ -43,20 +48,23 @@ jobs:
       - name: Generate all diagram examples
         run: npm run gallery
       - name: Browser, SVG layers and print checks
+        if: runner.os == 'Windows'
         run: npm run verify:gallery
       - name: Fresh installation and isolated registration
         run: npm run verify:install
       - name: Public artifact checks
         run: npm run verify:artifacts
       - name: Prepare source release archive
+        if: runner.os == 'Windows'
         run: npm run release:prepare
       - name: Install and test exact source ZIP
+        if: runner.os == 'Windows'
         run: npm run verify:release
       - name: Upload verification evidence and source release
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: verification-windows-node24
+          name: verification-${{ matrix.os }}-node${{ matrix.node }}
           if-no-files-found: warn
           retention-days: 14
           path: |
