@@ -3,7 +3,7 @@ import type { ChartType, IsoSymbolKey } from '../schema/flowchart.js';
 export interface IsoSymbolDef { key: IsoSymbolKey; clause: string; name: string; category: 'Data' | 'Process' | 'Line' | 'Special'; description: string; allowed_chart_types: ChartType[] }
 const all: ChartType[] = ['data_flowchart', 'program_flowchart', 'system_flowchart', 'program_network', 'system_resources', 'business_process'];
 const dataCharts: ChartType[] = ['data_flowchart', 'system_flowchart', 'program_network', 'system_resources'];
-const programCharts: ChartType[] = ['program_flowchart', 'system_flowchart', 'program_network'];
+const decisionCharts: ChartType[] = ['program_flowchart', 'system_flowchart', 'business_process'];
 const resourceProcess: ChartType[] = ['data_flowchart', 'program_flowchart', 'system_flowchart', 'program_network', 'business_process'];
 const processCharts: ChartType[] = ['data_flowchart', 'program_flowchart', 'system_flowchart', 'program_network', 'system_resources', 'business_process'];
 const def = (key: IsoSymbolKey, clause: string, name: string, category: IsoSymbolDef['category'], description: string, allowed_chart_types = all): IsoSymbolDef => ({ key, clause, name, category, description, allowed_chart_types });
@@ -22,8 +22,8 @@ export const ISO_SYMBOLS: Record<IsoSymbolKey, IsoSymbolDef> = {
   process: def('process','9.2.1','Process (Basic)','Process','Defined processing operation.', processCharts),
   predefined_process: def('predefined_process','9.2.2.1','Predefined process','Process','Process defined elsewhere.', resourceProcess),
   manual_operation: def('manual_operation','9.2.2.2','Manual operation','Process','Operation performed manually.', resourceProcess),
-  preparation: def('preparation','9.2.2.3','Preparation','Process','Preparation or setup operation.', programCharts.concat('business_process')),
-  decision: def('decision','9.2.2.4','Decision','Process','Conditional choice or branching.', programCharts.concat('business_process')),
+  preparation: def('preparation','9.2.2.3','Preparation','Process','Preparation or setup operation.', decisionCharts),
+  decision: def('decision','9.2.2.4','Decision','Process','Conditional choice or branching.', decisionCharts),
   parallel_mode: def('parallel_mode','9.2.2.5','Parallel mode','Process','Synchronization of parallel operations.', resourceProcess),
   loop_start: def('loop_start','9.2.2.6','Loop limit (start)','Process','Beginning boundary of a loop.', ['program_flowchart','business_process']),
   loop_end: def('loop_end','9.2.2.6','Loop limit (end)','Process','Ending boundary of a loop.', ['program_flowchart','business_process']),

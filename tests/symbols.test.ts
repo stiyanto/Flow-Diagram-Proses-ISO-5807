@@ -18,6 +18,10 @@ describe('ISO 5807 catalog & schemas', () => {
     expect(isSymbolAllowed('document', 'program_flowchart')).toBe('no');
     expect(isSymbolAllowed('document', 'business_process')).toBe('yes');
     expect(isSymbolAllowed('card', 'business_process')).toBe('warn');
+    expect(isSymbolAllowed('preparation', 'program_network')).toBe('no');
+    expect(isSymbolAllowed('decision', 'program_network')).toBe('no');
+    expect(isSymbolAllowed('loop_start', 'business_process')).toBe('warn');
+    expect(isSymbolAllowed('loop_end', 'business_process')).toBe('warn');
   });
 
   it('defaults theme to corporate and page_size to auto', () => {

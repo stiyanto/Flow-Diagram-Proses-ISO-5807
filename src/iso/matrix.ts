@@ -6,7 +6,7 @@ export const CLAUSE_11_MATRIX: Record<IsoSymbolKey, Record<ChartType, 'yes' | 'n
     (['business_process', 'data_flowchart', 'program_flowchart', 'system_flowchart', 'program_network', 'system_resources'] as ChartType[]).map((chart) => [
       chart,
       symbol.allowed_chart_types.includes(chart)
-        ? (chart === 'business_process' && ['card', 'punched_tape', 'sequential_storage'].includes(key) ? 'warn' : 'yes')
+        ? (chart === 'business_process' && ['card', 'punched_tape', 'sequential_storage', 'loop_start', 'loop_end'].includes(key) ? 'warn' : 'yes')
         : 'no',
     ]),
   )]),
