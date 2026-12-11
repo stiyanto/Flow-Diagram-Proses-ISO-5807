@@ -4,3 +4,5 @@ spike/
 .superpowers/
 *.pdf
 *.skill
+/AGENTS.md
+/CLAUDE.md
