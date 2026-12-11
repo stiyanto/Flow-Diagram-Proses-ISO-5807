@@ -26,6 +26,41 @@ describe('ISO 5807 geometry & themes', () => {
     expect(downSize.width).toBeGreaterThan(downSize.height);
   });
 
+  it('uses exact boundary ports for asymmetric symbols and explicit parallel flow direction', () => {
+    expect(getSymbolPorts('data', 10, 20, 168, 72)).toEqual({
+      W: { x: 18, y: 56 }, E: { x: 170, y: 56 }, N: { x: 94, y: 20 }, S: { x: 94, y: 92 },
+    });
+    expect(getSymbolPorts('stored_data', 10, 20, 168, 72)).toEqual({
+      W: { x: 10, y: 56 }, E: { x: 164, y: 56 }, N: { x: 94, y: 20 }, S: { x: 94, y: 92 },
+    });
+    expect(getSymbolPorts('manual_operation', 10, 20, 168, 72)).toEqual({
+      W: { x: 17, y: 56 }, E: { x: 171, y: 56 }, N: { x: 94, y: 20 }, S: { x: 94, y: 92 },
+    });
+    expect(getSymbolPorts('parallel_mode', 10, 20, 200, 40, 'RIGHT')).toEqual({
+      W: { x: 10, y: 40 }, E: { x: 210, y: 40 }, N: { x: 110, y: 40 }, S: { x: 110, y: 40 },
+    });
+    expect(getSymbolPorts('parallel_mode', 10, 20, 40, 200, 'DOWN')).toEqual({
+      W: { x: 30, y: 120 }, E: { x: 30, y: 120 }, N: { x: 30, y: 20 }, S: { x: 30, y: 220 },
+    });
+  });
+
+  it('draws parallel bars perpendicular to the explicit flow direction at any dimensions', () => {
+    const style = { fill: '#FFFFFF', stroke: '#1E293B', text: '#0F172A' };
+    expect(renderSymbolShape('parallel_mode', 10, 20, 200, 40, style, 'RIGHT'))
+      .toContain('M 14,20 V 60 M 206,20 V 60');
+    expect(renderSymbolShape('parallel_mode', 10, 20, 40, 200, style, 'DOWN'))
+      .toContain('M 10,24 H 50 M 10,216 H 50');
+  });
+
+  it('renders distinct stepped control transfer and jagged communication link glyphs', () => {
+    const style = { fill: 'none', stroke: '#334155', text: '#0F172A' };
+    const control = renderSymbolShape('control_transfer', 0, 0, 100, 20, style);
+    const communication = renderSymbolShape('communication_link', 0, 0, 100, 20, style);
+    expect(control).toContain('L 45,6 H 55 L 55,14');
+    expect(communication).toContain('L 44,6 L 48,14 L 52,6 L 56,14');
+    expect(control).not.toBe(communication);
+  });
+
   it('wraps long Indonesian labels into bounded lines for narrow shapes', () => {
     const lines = wrapLabelLines('Verifikasi Kelengkapan Dokumen Kontrak Vendor Tahap Akhir', 96, 11);
     expect(lines.length).toBeGreaterThanOrEqual(3);
