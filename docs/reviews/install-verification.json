@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-11T14:10:20.016Z",
+  "checked_at": "2026-12-11T23:19:09.029Z",
   "node": "v24.21.0",
   "source": "release-archive",
   "commands": [
@@ -8,7 +8,7 @@
     "test",
     "audit --json"
   ],
-  "server_version": "0.1.1",
+  "server_version": "0.2.0",
   "tool_count": 8,
   "tools": [
     "generate_erd",
