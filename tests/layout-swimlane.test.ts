@@ -44,7 +44,7 @@ describe('Engine A swimlane layout', () => {
     const layout = routeSwimlaneEdges(await layoutSwimlaneGrid(spec));
     expect(layout.lanes[0].x + layout.lanes[0].width).toBeLessThanOrEqual(layout.lanes[1].x);
     expect(layout.nodes.find(n => n.id === 'a1')?.y).toBe(layout.nodes.find(n => n.id === 'b1')?.y);
-    expect(verifyLayoutGeometry(layout).ok).toBe(true);
+    expect(verifyLayoutGeometry(layout)).toEqual({ ok: true, warnings: [] });
   });
 
   it('separates shared cross-lane corridor tracks by at least 14px in dense cells', async () => {
@@ -57,10 +57,80 @@ describe('Engine A swimlane layout', () => {
       swimlanes: [{ id: 'a', title: 'A' }, { id: 'b', title: 'B' }], nodes, edges,
     });
     const layout = routeSwimlaneEdges(await layoutSwimlaneGrid(spec));
-    expect(verifyLayoutGeometry(layout).ok).toBe(true);
-    const xs = layout.edges.filter(e => e.id.startsWith('cross')).flatMap(e => e.points.filter((p, i) => i > 0 && p.x === e.points[i - 1].x).map(p => p.x));
+    expect(verifyLayoutGeometry(layout)).toEqual({ ok: true, warnings: [] });
+    const laneGapTop = layout.lanes[0]!.y + layout.lanes[0]!.height; const laneGapBottom = layout.lanes[1]!.y; const xs = layout.edges.filter(e => e.id.startsWith('cross')).flatMap(e => e.points.slice(1).filter((p, i) => p.x === e.points[i]!.x && Math.min(p.y, e.points[i]!.y) <= laneGapTop && Math.max(p.y, e.points[i]!.y) >= laneGapBottom).map(p => p.x));
     const unique = [...new Set(xs)].sort((a, b) => a - b);
     expect(unique.length).toBeGreaterThanOrEqual(3);
     for (let i = 1; i < unique.length; i++) expect(unique[i] - unique[i - 1]).toBeGreaterThanOrEqual(14);
   });
 });
+
+  it('rejects unknown lane IDs and preserves oversized node extents in lane bounds', async () => {
+    const unknown = FlowchartSpecSchema.parse({
+      chart_type: 'business_process', title: 'Unknown', swimlanes: [{ id: 'a', title: 'A' }],
+      nodes: [{ id: 'bad', symbol: 'process', label: 'Bad', swimlane: 'missing' }], edges: [],
+    });
+    await expect(layoutSwimlaneGrid(unknown)).rejects.toThrow(/unknown swimlane/i);
+    const sized = FlowchartSpecSchema.parse({
+      chart_type: 'business_process', title: 'Extent', swimlanes: [{ id: 'a', title: 'A' }],
+      nodes: [{ id: 'big', symbol: 'process', label: 'Big', width: 420, height: 230, swimlane: 'a' }], edges: [],
+    });
+    const layout = routeSwimlaneEdges(await layoutSwimlaneGrid(sized));
+    const node = layout.nodes[0]!, lane = layout.lanes[0]!;
+    expect(lane.x).toBeLessThanOrEqual(node.x);
+    expect(lane.y).toBeLessThanOrEqual(node.y);
+    expect(lane.x + lane.width).toBeGreaterThanOrEqual(node.x + node.width);
+    expect(lane.y + lane.height).toBeGreaterThanOrEqual(node.y + node.height);
+  });
+
+  it('honors arbitrary requested port sides with outward stubs and obstacle avoidance', async () => {
+    const spec = FlowchartSpecSchema.parse({
+      chart_type: 'business_process', title: 'Obstacles',
+      swimlanes: [{ id: 'a', title: 'A' }],
+      nodes: [
+        { id: 's', symbol: 'process', label: 'Source', swimlane: 'a' },
+        { id: 'block', symbol: 'process', label: 'Obstacle', swimlane: 'a' },
+        { id: 't', symbol: 'process', label: 'Target', swimlane: 'a' },
+      ],
+      edges: [{ id: 'route', source: 's', target: 't', source_side: 'N', target_side: 'S' }],
+    });
+    const layout = routeSwimlaneEdges(await layoutSwimlaneGrid(spec));
+    const edge = layout.edges[0]!, source = layout.nodes.find(n => n.id === 's')!, target = layout.nodes.find(n => n.id === 't')!;
+    expect(edge.points[0]).toEqual(source.ports.N);
+    expect(edge.points[1]!.y).toBeLessThan(edge.points[0]!.y);
+    expect(edge.points.at(-1)).toEqual(target.ports.S);
+    expect(edge.points.at(-2)!.y).toBeGreaterThan(edge.points.at(-1)!.y);
+    expect(verifyLayoutGeometry(layout)).toEqual({ ok: true, warnings: [] });
+  });
+
+  it('assigns successive ranks through a feedback cycle and expands dimensions for return corridors', async () => {
+    const spec = FlowchartSpecSchema.parse({
+      chart_type: 'business_process', title: 'Cycle', swimlanes: [{ id: 'a', title: 'A' }],
+      nodes: ['a', 'b', 'c'].map(id => ({ id, symbol: 'process' as const, label: id, swimlane: 'a' })),
+      edges: [{ id: 'ab', source: 'a', target: 'b' }, { id: 'bc', source: 'b', target: 'c' }, { id: 'ca', source: 'c', target: 'a' }],
+    });
+    const layout = routeSwimlaneEdges(await layoutSwimlaneGrid(spec));
+    expect(new Set(layout.nodes.map(n => n.x)).size).toBe(3);
+    expect(layout.width).toBeGreaterThan(Math.max(...layout.nodes.map(n => n.x + n.width)));
+    expect(verifyLayoutGeometry(layout)).toEqual({ ok: true, warnings: [] });
+  });
+
+  it('places multiple edge labels without node or label collisions and rejects a route through an obstacle', async () => {
+    const spec = FlowchartSpecSchema.parse({
+      chart_type: 'business_process', title: 'Labels', swimlanes: [{ id: 'a', title: 'A' }],
+      nodes: [
+        { id: 's', symbol: 'process', label: 'S', swimlane: 'a' },
+        { id: 't1', symbol: 'process', label: 'T1', swimlane: 'a' },
+        { id: 't2', symbol: 'process', label: 'T2', swimlane: 'a' },
+      ],
+      edges: [{ id: 'e1', source: 's', target: 't1', label: 'First long label' }, { id: 'e2', source: 's', target: 't2', label: 'Second long label' }],
+    });
+    const layout = routeSwimlaneEdges(await layoutSwimlaneGrid(spec));
+    const labels = layout.edges.flatMap(e => e.labelBounds ? [e.labelBounds] : []);
+    expect(labels).toHaveLength(2);
+    expect(verifyLayoutGeometry(layout)).toEqual({ ok: true, warnings: [] });
+    const obstacle = { ...layout.nodes[0]!, id: 'obstacle', x: layout.nodes[0]!.x + 30, y: layout.nodes[0]!.y - 24, width: 70, height: 48 };
+    const corrupted = { ...layout, nodes: [...layout.nodes, obstacle], edges: [{ ...layout.edges[0]!, points: [layout.edges[0]!.points[0]!, { x: obstacle.x + 10, y: layout.edges[0]!.points[0]!.y }, { x: obstacle.x + 10, y: obstacle.y + 10 }, ...layout.edges[0]!.points.slice(1)] }, ...layout.edges.slice(1)] };
+    expect(verifyLayoutGeometry(corrupted).ok).toBe(false);
+  });
+

@@ -1,15 +1,34 @@
 import type { Point } from '../iso/geometry.js';
-import type { LayoutResult, RoutedEdge, SwimlaneGridResult } from './types.js';
-const gap=14,same=(a:Point,b:Point)=>Math.abs(a.x-b.x)<.01&&Math.abs(a.y-b.y)<.01;
+import type { LayoutResult, PositionedNode, RoutedEdge, SwimlaneGridResult } from './types.js';
+type Side='N'|'S'|'E'|'W';type Box={x:number;y:number;width:number;height:number};
+const TRACK=14,EPS=.01,eq=(a:Point,b:Point)=>Math.abs(a.x-b.x)<EPS&&Math.abs(a.y-b.y)<EPS;
+function sharedRay(a:Point,b:Point,c:Point,d:Point){const ux=b.x-a.x,uy=b.y-a.y,vx=d.x-c.x,vy=d.y-c.y;return eq(a,c)&&Math.abs(ux*vy-uy*vx)<EPS&&ux*vx+uy*vy>0}
+const intersects=(a:Box,b:Box)=>a.x<b.x+b.width&&a.x+a.width>b.x&&a.y<b.y+b.height&&a.y+a.height>b.y;
+function hit(a:Point,b:Point,r:Box){if(Math.abs(a.x-b.x)<EPS)return a.x>r.x+EPS&&a.x<r.x+r.width-EPS&&Math.max(a.y,b.y)>r.y+EPS&&Math.min(a.y,b.y)<r.y+r.height-EPS;if(Math.abs(a.y-b.y)<EPS)return a.y>r.y+EPS&&a.y<r.y+r.height-EPS&&Math.max(a.x,b.x)>r.x+EPS&&Math.min(a.x,b.x)<r.x+r.width-EPS;return true}
+function stub(p:Point,s:Side,d:number):Point{return{x:p.x+(s==='E'?d:s==='W'?-d:0),y:p.y+(s==='S'?d:s==='N'?-d:0)}}
+function pathHits(path:Point[],nodes:PositionedNode[],source:string,target:string){for(let i=1;i<path.length;i++)for(const n of nodes){if(n.id===source&&i===1||n.id===target&&i===path.length-1)continue;if(hit(path[i-1]!,path[i]!,n))return true}return false}
+function segmentConflict(a:Point,b:Point,c:Point,d:Point){const h1=Math.abs(a.y-b.y)<EPS,h2=Math.abs(c.y-d.y)<EPS;if(h1&&h2)return Math.abs(a.y-c.y)<EPS&&Math.min(Math.max(a.x,b.x),Math.max(c.x,d.x))-Math.max(Math.min(a.x,b.x),Math.min(c.x,d.x))>EPS;if(!h1&&!h2)return Math.abs(a.x-c.x)<EPS&&Math.min(Math.max(a.y,b.y),Math.max(c.y,d.y))-Math.max(Math.min(a.y,b.y),Math.min(c.y,d.y))>EPS;const h=h1?{a,b}:{a:c,b:d},v=h1?{a:c,b:d}:{a,b};return v.a.x>Math.min(h.a.x,h.b.x)+EPS&&v.a.x<Math.max(h.a.x,h.b.x)-EPS&&h.a.y>Math.min(v.a.y,v.b.y)+EPS&&h.a.y<Math.max(v.a.y,v.b.y)-EPS}
+function conflicts(path:Point[],edges:RoutedEdge[],source:string,target:string){for(const e of edges)for(let i=1;i<path.length;i++)for(let j=1;j<e.points.length;j++){const a=path[i-1]!,b=path[i]!,c=e.points[j-1]!,d=e.points[j]!;if(source===e.source&&i<=2&&j<=2&&sharedRay(a,b,c,d)||target===e.target&&i>=path.length-2&&j>=e.points.length-2&&sharedRay(b,a,d,c))continue;if(eq(a,c)&&eq(b,d)||eq(a,d)&&eq(b,c))continue;if(segmentConflict(a,b,c,d))return true}return false}
+function candidates(start:Point,end:Point,sp:Point,tp:Point,b:Box):Point[][]{const xs:number[]=[],ys:number[]=[];for(let i=0;i<96;i++){const d=(i+1)*TRACK;xs.push(b.x-d,b.x+b.width+d);ys.push(b.y-d,b.y+b.height+d);if(i<48){xs.push(b.x+i*TRACK,b.x+b.width-i*TRACK);ys.push(b.y+i*TRACK,b.y+b.height-i*TRACK)}}const paths:Point[][]=[[start,sp,{x:sp.x,y:tp.y},tp,end],[start,sp,{x:tp.x,y:sp.y},tp,end]];for(const x of xs)paths.push([start,sp,{x,y:sp.y},{x,y:tp.y},tp,end]);for(const y of ys)paths.push([start,sp,{x:sp.x,y},{x:tp.x,y},tp,end]);return paths.map(p=>p.filter((q,i)=>i===0||!eq(q,p[i-1]!))).sort((a,b)=>length(a)-length(b))}
+function length(p:Point[]){return p.slice(1).reduce((n,q,i)=>n+Math.abs(q.x-p[i]!.x)+Math.abs(q.y-p[i]!.y),0)}
+function placeLabel(edge:RoutedEdge,nodes:PositionedNode[],prior:Box[],bounds:Box):Box|undefined{if(!edge.label)return;const width=Math.max(38,edge.label.length*7),height=18,clear=(b:Box)=>b.x>=0&&b.y>=0&&b.x+b.width<=bounds.width&&b.y+b.height<=bounds.height&&!nodes.some(n=>intersects(b,n))&&!prior.some(p=>intersects(b,p));
+ for(let i=1;i<edge.points.length;i++){const a=edge.points[i-1]!,b=edge.points[i]!,horizontal=Math.abs(a.y-b.y)<EPS,mx=(a.x+b.x)/2,my=(a.y+b.y)/2;for(const d of [0,20,-20,40,-40,60,-60,80,-80]){const box={x:mx-width/2+(horizontal?0:d),y:my-height/2+(horizontal?d:0),width,height};if(clear(box))return box}}
+ for(let y=24;y+height<bounds.height;y+=20)for(let x=24;x+width<bounds.width;x+=20){const box={x,y,width,height};if(clear(box))return box}
+ return}
+function side(e:RoutedEdge,d:'RIGHT'|'DOWN',source:boolean,node:PositionedNode,other:PositionedNode):Side{const explicit=source?e.source_side:e.target_side;if(explicit)return explicit;if(source&&node.symbol==='decision'&&e.kind==='no'&&other.y<node.y)return'N';return source?(d==='RIGHT'?'E':'S'):(d==='RIGHT'?'W':'N')}
 export function routeSwimlaneEdges(grid:SwimlaneGridResult):LayoutResult{
- const byId=new Map(grid.nodes.map(n=>[n.id,n])),counts=new Map<string,number>();
- const edges:RoutedEdge[]=grid.spec.edges.map((e,i)=>{
-  const s=byId.get(e.source),t=byId.get(e.target),id=e.id??`edge-${i+1}`;if(!s||!t)return{...e,id,points:[]};
-  const start=s.ports[e.source_side??(grid.direction==='RIGHT'?'E':'S')],end=t.ports[e.target_side??(grid.direction==='RIGHT'?'W':'N')],back=grid.direction==='RIGHT'?end.x<=start.x:end.y<=start.y;let p:Point[];
-  if(back){const k=grid.direction==='RIGHT'?'backX':'backY',n=counts.get(k)??0;counts.set(k,n+1);p=grid.direction==='RIGHT'?[start,{x:start.x+28,y:start.y},{x:grid.width+48+n*gap,y:start.y},{x:grid.width+48+n*gap,y:end.y},{x:end.x-28,y:end.y},end]:[start,{x:start.x,y:start.y+28},{x:start.x,y:grid.height+48+n*gap},{x:end.x,y:grid.height+48+n*gap},{x:end.x,y:end.y-28},end]}
-  else if(grid.direction==='RIGHT'){const k=`${start.x}:${end.x}`,n=counts.get(k)??0;counts.set(k,n+1);const x=(start.x+end.x)/2+n*gap;p=[start,{x:start.x+28,y:start.y},{x,y:start.y},{x,y:end.y},{x:end.x-28,y:end.y},end]}
-  else{const k=`${start.y}:${end.y}`,n=counts.get(k)??0;counts.set(k,n+1);const y=(start.y+end.y)/2+n*gap;p=[start,{x:start.x,y:start.y+28},{x:start.x,y},{x:end.x,y},{x:end.x,y:end.y-28},end]}
-  p=p.filter((v,j)=>j===0||!same(v,p[j-1]!));const mid=p[Math.floor(p.length/2)]!;
-  return{...e,id,points:p,...(e.label?{labelBounds:{x:mid.x+4,y:mid.y-18,width:Math.max(36,e.label.length*7),height:18}}:{})};
- });return{width:grid.width,height:grid.height,nodes:grid.nodes,edges,lanes:grid.lanes,annotations:grid.annotations,direction:grid.direction};
+ const byId=new Map(grid.nodes.map(n=>[n.id,n])),edges:RoutedEdge[]=[],tracks=new Map<string,number>(),bounds:Box={x:0,y:0,width:grid.width,height:grid.height};
+ const crossTrack=new Map<string,number>();const ordered=grid.spec.edges.map((e,i)=>({e,id:e.id??('edge-'+(i+1)),s:byId.get(e.source),t:byId.get(e.target)})).filter(v=>v.s&&v.t&&v.s.laneId!==v.t.laneId).sort((a,b)=>grid.direction==='RIGHT'?a.s!.y-b.s!.y||a.s!.x-b.s!.x:a.s!.x-b.s!.x||a.s!.y-b.s!.y);ordered.forEach((v,i)=>crossTrack.set(v.id,i));
+ for(let i=0;i<grid.spec.edges.length;i++){const e=grid.spec.edges[i]!,id=e.id??`edge-${i+1}`,s=byId.get(e.source),t=byId.get(e.target);if(!s||!t){edges.push({...e,id,points:[]});continue}
+  const ss=side(e as RoutedEdge,grid.direction,true,s,t),ts=side(e as RoutedEdge,grid.direction,false,t,s),start=s.ports[ss],end=t.ports[ts],track=crossTrack.get(id),sp=(track!==undefined&&grid.direction==='RIGHT'&&ss==='E')?{x:Math.max(start.x+14,start.x+42-track*14),y:start.y}:stub(start,ss,28),tp=stub(end,ts,28);
+  let choices=candidates(start,end,sp,tp,bounds);if(s.laneId!==t.laneId){const key=[s.laneId,t.laneId].sort().join(':'),track=tracks.get(key)??0;tracks.set(key,track+1);const channel=grid.direction==='RIGHT'?(ss==='E'?sp.x:(s.x<t.x?Math.min(...grid.nodes.filter(n=>n.laneId===t.laneId).map(n=>n.x))-64:Math.max(...grid.nodes.filter(n=>n.laneId===t.laneId).map(n=>n.x+n.width))+64)+track*TRACK):(s.y<t.y?Math.min(...grid.nodes.filter(n=>n.laneId===t.laneId).map(n=>n.y))-64:Math.max(...grid.nodes.filter(n=>n.laneId===t.laneId).map(n=>n.y+n.height))+64)+track*TRACK;const preferred=grid.direction==='RIGHT'?[start,sp,{x:channel,y:sp.y},{x:channel,y:tp.y},tp,end]:[start,sp,{x:sp.x,y:channel},{x:tp.x,y:channel},tp,end];choices=[preferred,...choices]}const route=choices.find(p=>!pathHits(p,grid.nodes,s.id,t.id)&&!conflicts(p,edges,s.id,t.id));
+  if(!route)throw new Error(`Unable to route edge "${id}" without crossing nodes or existing edges.`);
+  edges.push({...e,id,points:route});
+ }
+ const labelBoxes:Box[]=[];for(const edge of edges){const box=placeLabel(edge,grid.nodes,labelBoxes,bounds);if(box){edge.labelBounds=box;labelBoxes.push(box)}else if(edge.label)throw new Error(`Unable to place label for edge "${edge.id}" without overlap.`)}
+ const minX=Math.min(0,...edges.flatMap(e=>e.points.map(p=>p.x)),...labelBoxes.map(b=>b.x)),minY=Math.min(0,...edges.flatMap(e=>e.points.map(p=>p.y)),...labelBoxes.map(b=>b.y)),maxX=Math.max(grid.width,...edges.flatMap(e=>e.points.map(p=>p.x)),...labelBoxes.map(b=>b.x+b.width)),maxY=Math.max(grid.height,...edges.flatMap(e=>e.points.map(p=>p.y)),...labelBoxes.map(b=>b.y+b.height)),dx=-minX+24,dy=-minY+24;
+ if(dx!==24||dy!==24){for(const n of grid.nodes){n.x+=dx-24;n.y+=dy-24;n.ports={N:{x:n.ports.N.x+dx-24,y:n.ports.N.y+dy-24},S:{x:n.ports.S.x+dx-24,y:n.ports.S.y+dy-24},E:{x:n.ports.E.x+dx-24,y:n.ports.E.y+dy-24},W:{x:n.ports.W.x+dx-24,y:n.ports.W.y+dy-24}}}for(const l of grid.lanes){l.x+=dx-24;l.y+=dy-24}for(const e of edges){e.points=e.points.map(p=>({x:p.x+dx-24,y:p.y+dy-24}));if(e.labelBounds){e.labelBounds.x+=dx-24;e.labelBounds.y+=dy-24}}}
+ return{width:maxX+dx+24,height:maxY+dy+24,nodes:grid.nodes,edges,lanes:grid.lanes,annotations:grid.annotations,direction:grid.direction};
 }
+
+

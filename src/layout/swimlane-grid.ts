@@ -1,28 +1,36 @@
 import { getDefaultSize, getSymbolPorts } from '../iso/geometry.js';
 import type { FlowchartSpec } from '../schema/flowchart.js';
 import type { PositionedAnnotation, PositionedLane, PositionedNode, SwimlaneGridResult } from './types.js';
-const margin=64,laneGap=56,nodeGap=110;
-function ranks(spec:FlowchartSpec):Map<string,number>{
- const indegree=new Map(spec.nodes.map(n=>[n.id,0])),out=new Map(spec.nodes.map(n=>[n.id,[] as string[]]));
- for(const e of spec.edges)if(indegree.has(e.source)&&indegree.has(e.target)&&e.source!==e.target){out.get(e.source)!.push(e.target);indegree.set(e.target,indegree.get(e.target)!+1)}
- const q=spec.nodes.filter(n=>indegree.get(n.id)===0).map(n=>n.id),r=new Map(spec.nodes.map(n=>[n.id,0]));
- while(q.length){const id=q.shift()!;for(const t of out.get(id)!){r.set(t,Math.max(r.get(t)!,r.get(id)!+1));indegree.set(t,indegree.get(t)!-1);if(indegree.get(t)===0)q.push(t)}}
- const max=Math.max(0,...r.values());for(const n of spec.nodes)if(indegree.get(n.id)!>0)r.set(n.id,max+1);return r;
+const margin=64,cellGap=42,laneGap=56,mainGap=140;
+function rankNodes(spec:FlowchartSpec):{rank:Map<string,number>;feedback:Set<string>}{
+ const ids=new Set(spec.nodes.map(n=>n.id)),adj=new Map(spec.nodes.map(n=>[n.id,[] as {to:string;id:string}[]])),feedback=new Set<string>(),state=new Map<string,number>();
+ spec.edges.forEach((e,i)=>{if(ids.has(e.source)&&ids.has(e.target))adj.get(e.source)!.push({to:e.target,id:e.id??`edge-${i+1}`})});
+ const visit=(id:string)=>{state.set(id,1);for(const e of adj.get(id)!){if(state.get(e.to)===1)feedback.add(e.id);else if(!state.has(e.to))visit(e.to)}state.set(id,2)};
+ for(const n of spec.nodes)if(!state.has(n.id))visit(n.id);
+ const indegree=new Map(spec.nodes.map(n=>[n.id,0])),dag=new Map(spec.nodes.map(n=>[n.id,[] as string[]]));
+ for(const e of spec.edges){const id=e.id??`edge-${spec.edges.indexOf(e)+1}`;if(feedback.has(id)||!ids.has(e.source)||!ids.has(e.target)||e.source===e.target)continue;dag.get(e.source)!.push(e.target);indegree.set(e.target,indegree.get(e.target)!+1)}
+ const q=spec.nodes.filter(n=>indegree.get(n.id)===0).map(n=>n.id),rank=new Map(spec.nodes.map(n=>[n.id,0]));
+ for(let i=0;i<q.length;i++){const id=q[i]!;for(const to of dag.get(id)!){rank.set(to,Math.max(rank.get(to)!,rank.get(id)!+1));indegree.set(to,indegree.get(to)!-1);if(indegree.get(to)===0)q.push(to)}}
+ return{rank,feedback};
 }
 export async function layoutSwimlaneGrid(spec:FlowchartSpec):Promise<SwimlaneGridResult>{
- const vertical=spec.swimlane_orientation==='vertical',direction=vertical?'DOWN':'RIGHT',ls=spec.swimlanes?.length?spec.swimlanes:[{id:'default',title:'Process'}],li=new Map(ls.map((l,i)=>[l.id,i])),rank=ranks(spec);
- const maxRank=Math.max(0,...rank.values()),sizes=spec.nodes.map(n=>{const d=getDefaultSize(n.symbol,direction);return{w:n.width??d.width,h:n.height??d.height}});
- const maxMain=vertical?Math.max(180,...sizes.map(s=>s.h)):Math.max(180,...sizes.map(s=>s.w));
- const crossSizes=ls.map(l=>{const members=spec.nodes.filter(n=>(n.swimlane??ls[0]!.id)===l.id),counts=new Map<number,number>();for(const n of members){const r=rank.get(n.id)??0;counts.set(r,(counts.get(r)??0)+1)}const slots=Math.max(1,...counts.values()),cross=Math.max(1,...members.map(n=>{const i=spec.nodes.indexOf(n);return vertical?sizes[i]!.w:sizes[i]!.h}));return Math.max(180,(slots-1)*110+cross)+2*margin}),offsets:number[]=[];
- let cursor=margin;for(const s of crossSizes){offsets.push(cursor);cursor+=s+laneGap}
- const start=margin+100,step=maxMain+nodeGap;
+ const vertical=spec.swimlane_orientation==='vertical',direction=vertical?'DOWN':'RIGHT',ls=spec.swimlanes?.length?spec.swimlanes:[{id:'default',title:'Process'}],laneMap=new Map(ls.map((l,i)=>[l.id,i]));
+ for(const n of spec.nodes)if(n.swimlane&&!laneMap.has(n.swimlane))throw new Error(`Unknown swimlane "${n.swimlane}" for node "${n.id}".`);
+ const {rank,feedback}=rankNodes(spec),maxRank=Math.max(0,...rank.values()),size=spec.nodes.map(n=>{const d=getDefaultSize(n.symbol,direction);return{w:n.width??d.width,h:n.height??d.height}});
+ const mainMax=vertical?Math.max(1,...size.map(s=>s.h)):Math.max(1,...size.map(s=>s.w)),mainStep=mainMax+mainGap;
+ const offsets:number[]=[],crossSizes:number[]=[];let offset=margin;
+ for(const lane of ls){offsets.push(offset);const members=spec.nodes.map((n,i)=>({n,i})).filter(({n})=>(n.swimlane??ls[0]!.id)===lane.id);let maxCross=0;
+  for(let col=0;col<=maxRank;col++){const cell=members.filter(({n})=>rank.get(n.id)===col);const extent=cell.reduce((sum,{i})=>sum+(vertical?size[i]!.w:size[i]!.h),0)+Math.max(0,cell.length-1)*cellGap;maxCross=Math.max(maxCross,extent)}
+  const cross=Math.max(180,maxCross)+2*margin;crossSizes.push(cross);offset+=cross+laneGap;
+ }
  const nodes:PositionedNode[]=spec.nodes.map((n,i)=>{
-  const lane=li.get(n.swimlane??ls[0]!.id)??0,cell=spec.nodes.filter(x=>(x.swimlane??ls[0]!.id)===ls[lane]!.id&&rank.get(x.id)===rank.get(n.id)),row=cell.findIndex(x=>x.id===n.id),s=sizes[i]!;
-  const cross=offsets[lane]!+margin+row*110,main=start+(rank.get(n.id)??i)*step,x=vertical?cross+crossSizes[lane]!/2-s.w/2:main,y=vertical?main:cross;
-  return{...n,x,y,width:s.w,height:s.h,ports:getSymbolPorts(n.symbol,x,y,s.w,s.h,direction),labelBounds:{x:x+s.w*.1,y:y+s.h*.1,width:s.w*.8,height:s.h*.8}};
+  const laneId=n.swimlane??ls[0]!.id,lane=laneMap.get(laneId)!,col=rank.get(n.id)??0,cell=spec.nodes.map((item,index)=>({item,index})).filter(({item})=>(item.swimlane??ls[0]!.id)===laneId&&(rank.get(item.id)??0)===col),row=cell.findIndex(({item})=>item.id===n.id),s=size[i]!;
+  const previous=cell.slice(0,row).reduce((sum,{index})=>sum+(vertical?size[index]!.w:size[index]!.h)+cellGap,0),crossCenter=offsets[lane]!+margin+previous+(vertical?s.w:s.h)/2,main=margin+mainMax/2+col*mainStep;
+  const x=vertical?crossCenter-s.w/2:main-s.w/2,y=vertical?main-s.h/2:crossCenter-s.h/2;
+  return{...n,laneId,x,y,width:s.w,height:s.h,ports:getSymbolPorts(n.symbol,x,y,s.w,s.h,direction),labelBounds:{x:x+s.w*.1,y:y+s.h*.1,width:s.w*.8,height:s.h*.8}};
  });
- const lanes:PositionedLane[]=ls.map((l,i)=>vertical?{...l,x:offsets[i]!,y:margin,width:crossSizes[i]!,height:maxRank*step+maxMain+2*margin}:{...l,x:margin,y:offsets[i]!,width:maxRank*step+maxMain+2*margin,height:crossSizes[i]!});
+ const lanes:PositionedLane[]=ls.map((l,i)=>vertical?{...l,x:offsets[i]!,y:margin,width:crossSizes[i]!,height:maxRank*mainStep+mainMax+2*margin}:{...l,x:margin,y:offsets[i]!,width:maxRank*mainStep+mainMax+2*margin,height:crossSizes[i]!});
  const width=vertical?Math.max(...lanes.map(l=>l.x+l.width))+margin:lanes[0]!.width+2*margin,height=vertical?lanes[0]!.height+2*margin:Math.max(...lanes.map(l=>l.y+l.height))+margin;
  const annotations:PositionedAnnotation[]=(spec.annotations??[]).map((a,i)=>{const t=nodes.find(n=>a.target_ids.includes(n.id));return{...a,x:(t?.x??margin)+(t?.width??0)+24,y:(t?.y??margin)+i*48,width:180,height:40}});
- return{spec,nodes,lanes,annotations,direction,width,height};
+ return{spec,nodes,lanes,annotations,direction,width,height,feedbackEdgeIds:[...feedback]};
 }
