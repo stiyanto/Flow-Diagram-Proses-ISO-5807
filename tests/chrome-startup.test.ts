@@ -28,6 +28,12 @@ it('retries a refused debugging connection before accepting the page',async()=>{
  const result=waitForChromeEndpoint('profile',child);await vi.advanceTimersByTimeAsync(200);
  expect(await result).toMatchObject({port:9222});
 });
+it('waits through a busy readiness file',async()=>{
+ vi.mocked(readFile).mockRejectedValueOnce(Object.assign(new Error('Busy'),{code:'EBUSY'})).mockResolvedValue('9222\n/browser');
+ const result=waitForChromeEndpoint('profile',child);
+ await vi.advanceTimersByTimeAsync(200);
+ expect(await result).toMatchObject({port:9222});
+});
 it('fails within its deadline and includes process diagnostics',async()=>{
  vi.mocked(readFile).mockRejectedValue(Object.assign(new Error('Not ready'),{code:'ENOENT'}));
  const result=waitForChromeEndpoint('profile',child,{timeoutMs:500,stderr:()=> 'startup diagnostic'}).catch(error=>error);

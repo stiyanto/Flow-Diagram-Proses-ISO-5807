@@ -15,7 +15,7 @@ export async function waitForChromeEndpoint(profile,child,{timeoutMs=45000,inter
    const candidate=Number(raw.split('\n')[0]);
    if(Number.isInteger(candidate)&&candidate>0&&candidate<65536)port=candidate;
    else lastState='port file incomplete or invalid';
-  }catch(error){if(error.code!=='ENOENT')throw new Error(`Cannot read Chrome readiness file: ${error.message}`);}
+  }catch(error){if(error.code!=='ENOENT'&&error.code!=='EBUSY')throw new Error(`Cannot read Chrome readiness file: ${error.message}`);}
   if(port){
    try{
     const response=await fetch(`http://127.0.0.1:${port}/json/list`,{signal:AbortSignal.timeout(Math.max(1,Math.min(1000,timeoutMs-(Date.now()-start))))});
