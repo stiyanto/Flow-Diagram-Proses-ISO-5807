@@ -7,7 +7,7 @@
 ## 0.1.1
 
 - Impor SVG ke Figma dikonfirmasi lulus oleh pengguna; penerimaan manual dicatat terpisah dari pengujian otomatis.
-- Review independen runtime/keamanan dan ketepatan rendering sebelum paket baru.
+- Pemeriksaan terpisah runtime/keamanan dan ketepatan rendering sebelum paket baru.
 - Ekspor SVG/HTML memeriksa semua target, staging/backup dan rollback agar kegagalan tidak menimpa hasil lama sepihak.
 - Wrapping teks memakai grapheme Unicode agar emoji, combining mark dan ZWJ tidak terpotong.
 - Port node memakai ID persis; ID berawalan sama dengan tanda titik dua tidak salah terhubung.

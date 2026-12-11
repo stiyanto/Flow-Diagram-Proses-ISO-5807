@@ -4,6 +4,8 @@
 
 Buat flowchart, diagram arsitektur sistem, diagram urutan komunikasi, dan ERD melalui asisten AI. Program ini menyusun bentuk dan garis, memeriksa sambungannya, lalu menyimpan hasil sebagai SVG yang bisa diedit di Figma atau HTML yang bisa dicetak.
 
+Flowchart memakai simbol ISO 5807. Diagram arsitektur memakai model C4, diagram urutan memakai notasi dasar UML, dan ERD memakai notasi Crow's Foot.
+
 MCP adalah penghubung agar aplikasi AI bisa memakai alat di komputermu. Proyek ini menyediakan alat pembuat diagram. Kamu memakainya melalui Claude Desktop, Claude Code, Gemini CLI, Antigravity, atau aplikasi lain yang mendukung MCP.
 
 ![Delapan contoh diagram](docs/gallery/overview.png)

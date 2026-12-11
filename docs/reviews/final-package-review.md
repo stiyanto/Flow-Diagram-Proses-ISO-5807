@@ -1,6 +1,6 @@
 # Final package review — v0.1.1
 
-Review kode dan recheck temuan selesai. Dua reviewer independen memeriksa runtime/keamanan dan ketepatan diagram; koordinator menangani paket, CI, verifikasi dan integrasi perbaikan. Tidak ada perubahan pada referensi ISO/skill atau publikasi remote.
+Review kode dan recheck temuan selesai. Dua pemeriksaan terpisah memeriksa runtime/keamanan dan ketepatan diagram; koordinator menangani paket, CI, verifikasi dan integrasi perbaikan. Tidak ada perubahan pada referensi ISO/skill atau publikasi remote.
 
 ## Temuan dan perbaikan
 
@@ -24,8 +24,8 @@ Tes untuk R1/R2/D1/D2/D3 direproduksi merah sebelum perbaikan dan hijau sesudahn
 | :--- | :--- |
 | Build TypeScript | Lulus, source terbaru |
 | Suite lengkap | 117 tes lulus, 24 file |
-| Review runtime/output | Kedua P2 dinyatakan selesai pada recheck independen; probe stdio dan fault injection lolos |
-| Review diagram | Ketiga P2 dinyatakan selesai pada recheck independen; tidak ada blocker pada tiga kasus tersebut |
+| Review runtime/output | Kedua P2 dinyatakan selesai pada recheck terpisah; probe stdio dan fault injection lolos |
+| Review diagram | Ketiga P2 dinyatakan selesai pada recheck terpisah; tidak ada blocker pada tiga kasus tersebut |
 | Audit dependency lengkap termasuk dev | 0 advisory yang diketahui |
 | Wawancara/revisi MCP stdio | Lulus, termasuk bytes output awal tetap utuh dan rerun |
 | Delapan contoh galeri | Seluruhnya geometry_ok dan berhasil dibuat ulang |

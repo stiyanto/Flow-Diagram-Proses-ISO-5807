@@ -4,6 +4,8 @@
 
 Create flowcharts, system architecture diagrams, sequence diagrams, and ERDs through your AI assistant. This local MCP server arranges the diagram, checks the connections, and saves SVG files you can edit in Figma or HTML files you can print.
 
+Flowcharts use ISO 5807 symbols. Architecture diagrams use the C4 model, sequence diagrams use basic UML notation, and ERDs use Crow's Foot notation.
+
 MCP lets an AI application call tools on your computer. This project provides the diagram tools; you use them through an application such as Claude Desktop, Claude Code, Gemini CLI, or Antigravity.
 
 ![Eight diagram examples](docs/gallery/overview.png)
