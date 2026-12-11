@@ -14,7 +14,8 @@ concurrency:
 
 jobs:
   quality:
-    name: ${{ matrix.os }} / Node ${{ matrix.node }}
+    # Branch protection requires the "Windows / Node 24" check name.
+    name: ${{ matrix.os == 'windows-latest' && matrix.node == '24' && 'Windows / Node 24' || format('{0} / Node {1}', matrix.os, matrix.node) }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     strategy:
