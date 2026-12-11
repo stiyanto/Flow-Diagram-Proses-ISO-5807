@@ -7,7 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const client = new Client({ name: 'iso-flowchart-test-client', version: '1.0.0' });
+const client = new Client({ name: 'office-diagram-test-client', version: '1.0.0' });
 let transport: StdioClientTransport;
 let outputDir = '';
 
@@ -20,7 +20,7 @@ describe('MCP stdio server', () => {
       stderr: 'pipe',
     });
     await client.connect(transport);
-    outputDir = await mkdtemp(path.join(tmpdir(), 'iso-flowchart-mcp-'));
+    outputDir = await mkdtemp(path.join(tmpdir(), 'office-diagram-mcp-'));
   });
 
   afterAll(async () => {

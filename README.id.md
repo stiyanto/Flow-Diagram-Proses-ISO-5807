@@ -1,4 +1,4 @@
-# Flow Diagram Proses: ISO 5807
+# office-diagram
 
 [English](README.md) | [Bahasa Indonesia](README.id.md)
 
@@ -19,8 +19,8 @@ Siapkan Node.js 24 atau lebih baru, npm, dan aplikasi AI yang mendukung MCP mela
 Paket yang diunduh berisi source code. Kamu perlu memasang komponen yang dibutuhkan dan menjalankan build agar program siap dipakai. Buka terminal di folder tempat kamu menyimpan proyek, lalu jalankan:
 
 ```powershell
-git clone https://github.com/stiyanto/Flow-Diagram-Proses-ISO-5807.git
-cd Flow-Diagram-Proses-ISO-5807
+git clone https://github.com/stiyanto/office-diagram.git
+cd office-diagram
 npm ci --ignore-scripts
 npm run build
 npm test
@@ -116,9 +116,9 @@ Untuk aplikasi lain yang mendukung stdio, tambahkan pengaturan sesuai format apl
 ```json
 {
   "mcpServers": {
-    "iso-flowchart": {
+    "office-diagram": {
       "command": "C:\\Program Files\\nodejs\\node.exe",
-      "args": ["C:\\path\\to\\Flow-Diagram-Proses-ISO-5807\\dist\\index.js"]
+      "args": ["C:\\path\\to\\office-diagram\\dist\\index.js"]
     }
   }
 }
@@ -186,7 +186,7 @@ Jalankan `npm run verify:workflow` sebelum `npm run verify:gallery` untuk menguj
 
 Pemilik repo mengonfirmasi impor SVG ke Figma berjalan mulus dalam [laporan penerimaan manual](docs/reviews/manual-acceptance.json). [Persiapan rilis](docs/reviews/release-readiness.md) dan [review final](docs/reviews/final-package-review.md) menjelaskan pemeriksaan beserta cakupannya.
 
-Versi v0.1.1 tersedia pada [GitHub Releases](https://github.com/stiyanto/Flow-Diagram-Proses-ISO-5807/releases/tag/v0.1.1). Baca [changelog](CHANGELOG.md) dan [catatan rilis](docs/releases/v0.1.1.md). Untuk membuat ZIP source lokal beserta checksum dan daftar file di dalamnya, jalankan `npm run release:prepare` pada Windows PowerShell. Mesin penerima tetap perlu memasang dependency dan melakukan build. Jalankan `npm run verify:release` untuk memeriksa checksum serta menguji instalasi/tes dari isi ZIP. Perintah-perintah tersebut tidak menerbitkan rilis.
+Versi v0.1.1 tersedia pada [GitHub Releases](https://github.com/stiyanto/office-diagram/releases/tag/v0.1.1). Baca [changelog](CHANGELOG.md) dan [catatan rilis](docs/releases/v0.1.1.md). Untuk membuat ZIP source lokal beserta checksum dan daftar file di dalamnya, jalankan `npm run release:prepare` pada Windows PowerShell. Mesin penerima tetap perlu memasang dependency dan melakukan build. Jalankan `npm run verify:release` untuk memeriksa checksum serta menguji instalasi/tes dari isi ZIP. Perintah-perintah tersebut tidak menerbitkan rilis.
 
 ## Lisensi dan cara berkontribusi
 

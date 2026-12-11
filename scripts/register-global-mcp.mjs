@@ -14,6 +14,8 @@ const defaults=[
  path.join(appdata,'Claude','claude_desktop_config.json'),
  path.join(home,'.gemini','antigravity','mcp','mcp_config.json'),
 ];
+const serverKey='office-diagram',legacyKey='iso-flowchart';
+const pointsToCheckout=(entry,executable)=>typeof entry?.command==='string'&&path.resolve(entry.command)===path.resolve(process.execPath)&&Array.isArray(entry.args)&&entry.args.length===1&&typeof entry.args[0]==='string'&&path.resolve(entry.args[0])===path.resolve(executable);
 export async function registerMcpConfigs(targets=defaults,executable=serverPath){
  const updated=[],skipped=[];
  for(const file of targets){
@@ -22,7 +24,8 @@ export async function registerMcpConfigs(targets=defaults,executable=serverPath)
   catch(error){if(error?.code!=='ENOENT'){skipped.push({path:file,reason:`Cannot read or parse: ${error.message}`});continue;}}
   if(!config||typeof config!=='object'||Array.isArray(config)){skipped.push({path:file,reason:'Root JSON value must be an object.'});continue;}
   if(config.mcpServers!==undefined&&(!config.mcpServers||typeof config.mcpServers!=='object'||Array.isArray(config.mcpServers))){skipped.push({path:file,reason:'mcpServers must be an object.'});continue;}
-  const next={...config,mcpServers:{...(config.mcpServers??{}), 'iso-flowchart':{command:process.execPath,args:[executable]}}};
+  const servers={...(config.mcpServers??{})};if(pointsToCheckout(servers[legacyKey],executable))delete servers[legacyKey];
+  const next={...config,mcpServers:{...servers,[serverKey]:{command:process.execPath,args:[executable]}}};
   await mkdir(path.dirname(file),{recursive:true});
   try{await access(file);let backup=`${file}.bak`;for(let attempt=0;;attempt++){try{await copyFile(file,backup,constants.COPYFILE_EXCL);break;}catch(error){if(error?.code!=='EEXIST')throw error;backup=`${file}.bak.${Date.now()}.${attempt}`;}}}catch(error){if(error?.code!=='ENOENT')throw error;}
   const temporary=`${file}.tmp.${randomUUID()}`;
@@ -34,9 +37,9 @@ export async function registerMcpConfigs(targets=defaults,executable=serverPath)
 export async function inspectMcpConfigs(targets=defaults,executable=serverPath){
  const states=[];
  for(const file of targets){
-  try{const config=JSON.parse((await readFile(file,'utf8')).replace(/^\uFEFF/,'')),entry=config?.mcpServers?.['iso-flowchart'];
-   states.push({path:file,exists:true,registered:Boolean(entry),matchesCheckout:typeof entry?.command==='string'&&path.resolve(entry.command)===path.resolve(process.execPath)&&Array.isArray(entry.args)&&entry.args.length===1&&typeof entry.args[0]==='string'&&path.resolve(entry.args[0])===path.resolve(executable)});
-  }catch(error){states.push({path:file,exists:error?.code!=='ENOENT',registered:false,matchesCheckout:false});}
+  try{const config=JSON.parse((await readFile(file,'utf8')).replace(/^\uFEFF/,'')),entry=config?.mcpServers?.[serverKey];
+   states.push({path:file,exists:true,registered:Boolean(entry),matchesCheckout:pointsToCheckout(entry,executable),legacyRegistered:Boolean(config?.mcpServers?.[legacyKey])});
+  }catch(error){states.push({path:file,exists:error?.code!=='ENOENT',registered:false,matchesCheckout:false,legacyRegistered:false});}
  }
  return states;
 }

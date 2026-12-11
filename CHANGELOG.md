@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Proyek dan paket berganti nama menjadi `office-diagram`; registrasi MCP menghapus entri lama `iso-flowchart` yang menunjuk checkout ini dan mempertahankan entri program lain.
+
 ## 0.1.1
 
 - Impor SVG ke Figma dikonfirmasi lulus oleh pengguna; penerimaan manual dicatat terpisah dari pengujian otomatis.
