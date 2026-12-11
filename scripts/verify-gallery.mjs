@@ -1,3 +1,4 @@
+import { waitForChromeEndpoint } from './chrome-startup.mjs';
 import { FlowchartSpecSchema } from '../dist/schema/flowchart.js';
 import { layoutFlowchart } from '../dist/layout/index.js';
 import { renderSvg } from '../dist/renderer/svg.js';
@@ -11,15 +12,15 @@ const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const chrome=process.env.CHROME_PATH??'C:/Program Files/Google/Chrome/Application/chrome.exe';
 await access(chrome);
 const profile=await mkdtemp(path.join(tmpdir(),'iso-gallery-browser-'));
-const child=spawn(chrome,['--headless','--disable-gpu','--no-first-run','--remote-debugging-port=0','--remote-debugging-address=127.0.0.1',`--user-data-dir=${profile}`,'about:blank'],{windowsHide:true,stdio:'ignore'});
+const child=spawn(chrome,['--headless','--disable-gpu','--no-first-run','--remote-debugging-port=0','--remote-debugging-address=127.0.0.1',`--user-data-dir=${profile}`,'about:blank'],{windowsHide:true,stdio:['ignore','ignore','pipe']});
+let chromeStderr='',chromeSpawnError;
+child.stderr.on('data',chunk=>{chromeStderr=(chromeStderr+chunk.toString()).slice(-6000);});
+child.once('error',error=>{chromeSpawnError=error;});
 let ws;const waits=new Map(),events=new Map();let nextId=0;
-const delay=ms=>new Promise(r=>setTimeout(r,ms));
 try{
- let port;
- for(let i=0;i<100;i++){try{port=Number((await readFile(path.join(profile,'DevToolsActivePort'),'utf8')).split('\n')[0]);break;}catch{await delay(100);}}
- if(!port)throw new Error('Headless Chrome did not expose a debugging endpoint.');
- const pages=await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
- ws=new WebSocket(pages.find(p=>p.type==='page').webSocketDebuggerUrl);
+ const endpoint=await waitForChromeEndpoint(profile,child,{stderr:()=>chromeStderr,spawnError:()=>chromeSpawnError});
+ process.stdout.write(`Chrome ready after ${endpoint.startupMs}ms\n`);
+ ws=new WebSocket(endpoint.webSocketDebuggerUrl);
  ws.addEventListener('message',e=>{const message=JSON.parse(e.data);if(message.id){const p=waits.get(message.id);if(p){clearTimeout(p.timer);waits.delete(message.id);message.error?p.reject(new Error(message.error.message)):p.resolve(message.result);}}else if(events.has(message.method)){events.get(message.method)();events.delete(message.method);}});
  await new Promise((resolve,reject)=>{ws.addEventListener('open',resolve,{once:true});ws.addEventListener('error',reject,{once:true});});
  const rpc=(method,params={})=>new Promise((resolve,reject)=>{const id=++nextId;const timer=setTimeout(()=>{waits.delete(id);reject(new Error(`CDP timeout: ${method}`));},15000);waits.set(id,{resolve,reject,timer});ws.send(JSON.stringify({id,method,params}));});
@@ -96,7 +97,7 @@ try{
   const size=await evaluate('({width:document.documentElement.viewBox.baseVal.width,height:document.documentElement.viewBox.baseVal.height})');
   await viewport(Math.ceil(size.width),Math.ceil(size.height));await screenshot('examples/usage-review/office-revised.png');
  }
- const report={checked_at:new Date().toISOString(),browser:'Headless Chrome',cards:all,long_lane_header:headerCheck,images_loaded:true,architecture_filter_count:4,orientation_dimensions:dimensions,mobile,usage_workflow_print:usagePrint,print_pdf_generated:true,print_verification:printCheck,export_controls:controls,diagram_pngs:svgFiles.length,svg_xml_validated:xmlCount,unique_layer_ids:true,no_forbidden_svg_elements:true};
+ const report={checked_at:new Date().toISOString(),browser:'Headless Chrome',chrome_startup_ms:endpoint.startupMs,cards:all,long_lane_header:headerCheck,images_loaded:true,architecture_filter_count:4,orientation_dimensions:dimensions,mobile,usage_workflow_print:usagePrint,print_pdf_generated:true,print_verification:printCheck,export_controls:controls,diagram_pngs:svgFiles.length,svg_xml_validated:xmlCount,unique_layer_ids:true,no_forbidden_svg_elements:true};
  await writeFile(path.join(root,'docs/reviews/gallery-verification.json'),JSON.stringify(report,null,2)+'\n');
  process.stdout.write('Gallery images, filters, orientation switch, mobile layout and print generation: PASS\n');
  await rpc('Browser.close').catch(()=>{});
