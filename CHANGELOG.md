@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0
 
 - Proyek dan paket berganti nama menjadi `office-diagram`; registrasi MCP menghapus entri lama `iso-flowchart` yang menunjuk checkout ini dan mempertahankan entri program lain.
 

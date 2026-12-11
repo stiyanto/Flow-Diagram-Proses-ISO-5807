@@ -18,7 +18,7 @@ import { registerArchitectureTool } from './architecture/tool.js';
 import { registerSequenceTool } from './sequence/tool.js';
 import { registerErdTool } from './erd/tool.js';
 
-const server=new McpServer({name:'office-diagram',version:'0.1.1'},{instructions:FLOWCHART_INSTRUCTIONS});
+const server=new McpServer({name:'office-diagram',version:'0.2.0'},{instructions:FLOWCHART_INSTRUCTIONS});
 registerArchitectureTool(server);
 registerSequenceTool(server);
 registerErdTool(server);
