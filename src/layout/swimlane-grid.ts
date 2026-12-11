@@ -1,7 +1,6 @@
 import { getDefaultSize, getSymbolPorts } from '../iso/geometry.js';
 import type { FlowchartSpec } from '../schema/flowchart.js';
 import type { PositionedAnnotation, PositionedLane, PositionedNode, SwimlaneGridResult } from './types.js';
-const margin=64,cellGap=42,laneGap=56,mainGap=140;
 function rankNodes(spec:FlowchartSpec):{rank:Map<string,number>;feedback:Set<string>}{
  const ids=new Set(spec.nodes.map(n=>n.id)),adj=new Map(spec.nodes.map(n=>[n.id,[] as {to:string;id:string}[]])),feedback=new Set<string>(),state=new Map<string,number>();
  spec.edges.forEach((e,i)=>{if(ids.has(e.source)&&ids.has(e.target))adj.get(e.source)!.push({to:e.target,id:e.id??`edge-${i+1}`})});
@@ -13,7 +12,8 @@ function rankNodes(spec:FlowchartSpec):{rank:Map<string,number>;feedback:Set<str
  for(let i=0;i<q.length;i++){const id=q[i]!;for(const to of dag.get(id)!){rank.set(to,Math.max(rank.get(to)!,rank.get(id)!+1));indegree.set(to,indegree.get(to)!-1);if(indegree.get(to)===0)q.push(to)}}
  return{rank,feedback};
 }
-export async function layoutSwimlaneGrid(spec:FlowchartSpec):Promise<SwimlaneGridResult>{
+export async function layoutSwimlaneGrid(spec:FlowchartSpec,spacingMultiplier=1):Promise<SwimlaneGridResult>{
+ const margin=64*spacingMultiplier,cellGap=42*spacingMultiplier,laneGap=56*spacingMultiplier,mainGap=140*spacingMultiplier;
  const vertical=spec.swimlane_orientation==='vertical',direction=vertical?'DOWN':'RIGHT',ls=spec.swimlanes?.length?spec.swimlanes:[{id:'default',title:'Process'}],laneMap=new Map(ls.map((l,i)=>[l.id,i]));
  for(const n of spec.nodes)if(n.swimlane&&!laneMap.has(n.swimlane))throw new Error(`Unknown swimlane "${n.swimlane}" for node "${n.id}".`);
  const {rank,feedback}=rankNodes(spec),maxRank=Math.max(0,...rank.values()),size=spec.nodes.map(n=>{const d=getDefaultSize(n.symbol,direction);return{w:n.width??d.width,h:n.height??d.height}});
