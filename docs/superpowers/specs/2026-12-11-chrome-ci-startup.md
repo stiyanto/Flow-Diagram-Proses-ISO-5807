@@ -1,0 +1,3 @@
+# Chrome CI startup reliability
+
+Two hosted tag runs on unchanged v0.1.1 failed before browser checks with "Headless Chrome did not expose a debugging endpoint". The initial release run passed. Existing launcher discards stderr/process status and checks only DevToolsActivePort for ten seconds. Need bounded evidence-driven startup diagnostics, preserving all browser/diagram/security checks. Investigate hosted child failure before attributing it to renderer code. Use a feature branch and PR through existing branch protection; do not bypass rules, rewrite published tag or replace released assets.

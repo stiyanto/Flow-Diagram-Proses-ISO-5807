@@ -11,13 +11,21 @@ const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const chrome=process.env.CHROME_PATH??'C:/Program Files/Google/Chrome/Application/chrome.exe';
 await access(chrome);
 const profile=await mkdtemp(path.join(tmpdir(),'iso-gallery-browser-'));
-const child=spawn(chrome,['--headless','--disable-gpu','--no-first-run','--remote-debugging-port=0','--remote-debugging-address=127.0.0.1',`--user-data-dir=${profile}`,'about:blank'],{windowsHide:true,stdio:'ignore'});
+const child=spawn(chrome,['--headless','--disable-gpu','--no-first-run','--remote-debugging-port=0','--remote-debugging-address=127.0.0.1',`--user-data-dir=${profile}`,'about:blank'],{windowsHide:true,stdio:['ignore','ignore','pipe']});
+let chromeStderr='',chromeSpawnError;
+child.stderr.on('data',chunk=>{chromeStderr=(chromeStderr+chunk.toString()).slice(-6000);});
+child.once('error',error=>{chromeSpawnError=error;});
 let ws;const waits=new Map(),events=new Map();let nextId=0;
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
 try{
  let port;
- for(let i=0;i<100;i++){try{port=Number((await readFile(path.join(profile,'DevToolsActivePort'),'utf8')).split('\n')[0]);break;}catch{await delay(100);}}
- if(!port)throw new Error('Headless Chrome did not expose a debugging endpoint.');
+ for(let i=0;i<100;i++){
+  if(chromeSpawnError)throw new Error(`Chrome could not start: ${chromeSpawnError.message}`);
+  if(child.exitCode!==null&&child.exitCode!==0)throw new Error(`Chrome exited before readiness (code ${child.exitCode}): ${chromeStderr}`);
+  try{const candidate=Number((await readFile(path.join(profile,'DevToolsActivePort'),'utf8')).split('\n')[0]);if(Number.isInteger(candidate)&&candidate>0&&candidate<65536){port=candidate;break;}}catch{}
+  await delay(100);
+ }
+ if(!port)throw new Error(`Headless Chrome did not expose a debugging endpoint after 10s (exit=${child.exitCode}, signal=${child.signalCode}). ${chromeStderr}`);
  const pages=await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
  ws=new WebSocket(pages.find(p=>p.type==='page').webSocketDebuggerUrl);
  ws.addEventListener('message',e=>{const message=JSON.parse(e.data);if(message.id){const p=waits.get(message.id);if(p){clearTimeout(p.timer);waits.delete(message.id);message.error?p.reject(new Error(message.error.message)):p.resolve(message.result);}}else if(events.has(message.method)){events.get(message.method)();events.delete(message.method);}});
