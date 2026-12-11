@@ -177,7 +177,7 @@ Every symbol has exact SVG vector geometry (no CSS transforms) and exact `0x0` W
 | 9.2.2.5 | `parallel_mode` | Parallel mode | Process | `180x14` (`DOWN`) / `14x180` (`RIGHT`) | Two parallel bars (`6px` apart) **perpendicular** to flow direction (horizontal bars for `DOWN` flow, vertical bars for `RIGHT` flow, per ISO 5807 Clause 9.2.2.5). Multiple incident edges distribute evenly along the entry/exit face (`i / (count + 1)`). *(Our call)* |
 | 9.2.2.6 | `loop_start` / `loop_end` | Loop limit | Process | `168x64` | Top-chamfered pentagon/hexagon (`loop_start`) & bottom-chamfered (`loop_end`) with matching loop identifier. Ports: W/E/N/S on box edges. |
 | 9.3.1 | `line` *(edge)* | Line (Basic) | Line | — | Solid orthogonal path + `<polygon>` arrowhead. |
-| 9.3.2.1 | `control_transfer` *(edge)* | Control transfer | Line | — | Orthogonal path with single stepped lightning/zigzag glyph at midpoint + arrowhead. |
+| 9.3.2.1 | `control_transfer` *(edge)* | Control transfer | Line | — | Unfilled right-pointing triangle with a vertical left side and two diagonal sides meeting at the right vertex, per ISO 5807:1985 Clause 9.3.2.1. |
 | 9.3.2.2 | `communication_link` *(edge)* | Communication link | Line | — | Orthogonal path with jagged telecommunication link glyph at midpoint. |
 | 9.3.2.3 | `dashed` *(edge)* | Dashed line | Line | — | Orthogonal path with `stroke-dasharray="6,4"`. |
 | 9.4.1 | `connector` | Connector | Special | `44x44` | Circle (`r=22`) containing unique identifier (`A`, `1`, `λ1`). Ports: W/E/N/S on circle perimeter. |

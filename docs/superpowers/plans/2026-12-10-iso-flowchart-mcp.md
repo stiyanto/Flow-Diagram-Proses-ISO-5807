@@ -186,7 +186,7 @@ Expected: FAIL (modules not found).
 
 - [ ] **Step 3: Implement `src/iso/geometry.ts` and `src/themes/presets.ts`**
 
-Implement exact SVG primitives (`<rect>`, `<polygon>`, `<path>`, `<circle>`, `<line>`) and exact W/E/N/S boundary ports for all 25 symbols per Section 5.4, plus `wrapLabelLines` and the 3 theme presets (`corporate`, `iso-monochrome`, `colorful`) + `custom_theme` merging per Section 5.7.
+Implement exact SVG primitives (`<rect>`, `<polygon>`, `<path>`, `<circle>`, `<line>`) and exact W/E/N/S boundary ports for all 25 symbols per Section 5.4, including the unfilled right-pointing `control_transfer` triangle (vertical left side, two diagonals meeting at the right vertex) specified by ISO 5807:1985 Clause 9.3.2.1. Preserve the jagged `communication_link` glyph. Also implement `wrapLabelLines` and the 3 theme presets (`corporate`, `iso-monochrome`, `colorful`) + `custom_theme` merging per Section 5.7.
 
 - [ ] **Step 4: Run test to verify it passes**
 

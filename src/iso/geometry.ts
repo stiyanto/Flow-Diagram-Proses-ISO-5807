@@ -85,7 +85,7 @@ export function renderSymbolShape(symbol: IsoSymbolKey, x: number, y: number, w:
     case 'terminator': shape = rect(Math.min(w, h) / 2); break;
     case 'ellipsis': shape = [0, 1, 2].map(i => `<circle cx="${x + w / 2 + (i - 1) * 12}" cy="${y + h / 2}" r="3.5" fill="${style.stroke}"/>`).join(''); break;
     case 'annotation': shape = `<path d="M ${x + w},${y} H ${x + 10} V ${y + h} H ${x + w}" fill="none" stroke="${style.stroke}" stroke-width="${style.strokeWidth ?? 1.75}"/>`; break;
-    case 'control_transfer': shape = `<path d="M ${x},${y + h / 2} H ${fmt(x + w * 0.4)} L ${fmt(x + w * 0.45)},${fmt(y + h * 0.3)} H ${fmt(x + w * 0.55)} L ${fmt(x + w * 0.55)},${fmt(y + h * 0.7)} L ${fmt(x + w * 0.6)},${y + h / 2} H ${x + w}" fill="none" stroke="${style.stroke}" stroke-width="${style.strokeWidth ?? 1.75}"/>`; break;
+    case 'control_transfer': shape = `<polygon points="${x},${y} ${x},${y + h} ${x + w},${y + h / 2}" fill="none" stroke="${style.stroke}" stroke-width="${style.strokeWidth ?? 1.75}"/>`; break;
     case 'communication_link': shape = `<path d="M ${x},${y + h / 2} H ${fmt(x + w * 0.4)} L ${fmt(x + w * 0.44)},${fmt(y + h * 0.3)} L ${fmt(x + w * 0.48)},${fmt(y + h * 0.7)} L ${fmt(x + w * 0.52)},${fmt(y + h * 0.3)} L ${fmt(x + w * 0.56)},${fmt(y + h * 0.7)} L ${fmt(x + w * 0.6)},${y + h / 2} H ${x + w}" fill="none" stroke="${style.stroke}" stroke-width="${style.strokeWidth ?? 1.75}"/>`; break;
     case 'line': case 'dashed': shape = `<path d="M ${x},${y + h / 2} H ${x + w}" fill="none" stroke="${style.stroke}" stroke-width="${style.strokeWidth ?? 1.75}"${symbol === 'dashed' ? ' stroke-dasharray="6,4"' : ''}/>`; break;
     case 'process': default: shape = rect(4); break;

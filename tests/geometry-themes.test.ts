@@ -52,11 +52,12 @@ describe('ISO 5807 geometry & themes', () => {
       .toContain('M 10,24 H 50 M 10,216 H 50');
   });
 
-  it('renders distinct stepped control transfer and jagged communication link glyphs', () => {
+  it('renders an unfilled right-pointing control-transfer triangle and jagged communication link', () => {
     const style = { fill: 'none', stroke: '#334155', text: '#0F172A' };
     const control = renderSymbolShape('control_transfer', 0, 0, 100, 20, style);
     const communication = renderSymbolShape('communication_link', 0, 0, 100, 20, style);
-    expect(control).toContain('L 45,6 H 55 L 55,14');
+    expect(control).toContain('<polygon points="0,0 0,20 100,10" fill="none"');
+    expect(control).not.toContain('<path');
     expect(communication).toContain('L 44,6 L 48,14 L 52,6 L 56,14');
     expect(control).not.toBe(communication);
   });
