@@ -27,7 +27,7 @@ async function npm(args){
 }
 let client;
 try{
- for(const file of ['package.json','package-lock.json','tsconfig.json','README.md','CHANGELOG.md','LICENSE','.gitignore'])await cp(path.join(sourceRoot,file),path.join(clean,file));
+ for(const file of ['package.json','package-lock.json','tsconfig.json','README.md','README.id.md','CHANGELOG.md','LICENSE','.gitignore'])await cp(path.join(sourceRoot,file),path.join(clean,file));
  for(const folder of ['src','scripts','tests','examples','docs','.github'])await cp(path.join(sourceRoot,folder),path.join(clean,folder),{recursive:true});
  await npm(['ci','--ignore-scripts']);await npm(['run','build']);await npm(['test']);
  const audit=JSON.parse(await npm(['audit','--json']));
