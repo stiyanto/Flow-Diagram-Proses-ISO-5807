@@ -1,0 +1,108 @@
+{
+  "title": "CRM | Arsitektur Container",
+  "level": "container",
+  "direction": "DOWN",
+  "boundary": {
+    "name": "CRM \u2014 aplikasi monolit dan penyimpanan",
+    "node_ids": [
+      "web",
+      "db",
+      "files",
+      "worker"
+    ]
+  },
+  "nodes": [
+    {
+      "id": "staff",
+      "kind": "person",
+      "name": "Tim internal",
+      "description": "Komersial, pemeriksa, GM"
+    },
+    {
+      "id": "customer",
+      "kind": "person",
+      "name": "Customer",
+      "external": true,
+      "description": "Review dan tanda tangan proposal"
+    },
+    {
+      "id": "web",
+      "kind": "container",
+      "name": "Aplikasi CRM",
+      "technology": "Laravel / Livewire \u00b7 PHP",
+      "description": "UI web + backend; Service dan Policy"
+    },
+    {
+      "id": "db",
+      "kind": "datastore",
+      "name": "Database CRM",
+      "technology": "MySQL / MariaDB",
+      "description": "Data bisnis, jobs, session, audit"
+    },
+    {
+      "id": "files",
+      "kind": "datastore",
+      "name": "File privat",
+      "technology": "Filesystem hosting",
+      "description": "Dokumen melalui route berizin"
+    },
+    {
+      "id": "worker",
+      "kind": "container",
+      "name": "Pelaksana antrean",
+      "technology": "Laravel CLI \u00b7 cron",
+      "description": "Kode CRM yang sama; proses terbatas"
+    },
+    {
+      "id": "email",
+      "kind": "system",
+      "name": "Layanan email",
+      "external": true,
+      "technology": "SMTP",
+      "description": "Pengiriman notifikasi"
+    }
+  ],
+  "relationships": [
+    {
+      "id": "r1",
+      "source": "staff",
+      "target": "web",
+      "label": "Operasikan CRM",
+      "technology": "HTTPS"
+    },
+    {
+      "id": "r2",
+      "source": "customer",
+      "target": "web",
+      "label": "Review proposal",
+      "technology": "HTTPS"
+    },
+    {
+      "id": "r3",
+      "source": "web",
+      "target": "db",
+      "label": "Baca/tulis",
+      "technology": "SQL"
+    },
+    {
+      "id": "r4",
+      "source": "web",
+      "target": "files",
+      "label": "Baca/tulis berkas"
+    },
+    {
+      "id": "r5",
+      "source": "worker",
+      "target": "db",
+      "label": "Ambil/update jobs",
+      "technology": "SQL"
+    },
+    {
+      "id": "r6",
+      "source": "worker",
+      "target": "email",
+      "label": "Kirim notifikasi",
+      "technology": "SMTP"
+    }
+  ]
+}

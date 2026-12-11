@@ -1,0 +1,176 @@
+{
+  "title": "CRM | ERD - Customer, Project, RAB, Proposal",
+  "scope": "Kolom terpilih dari rancangan CRM; tanpa data asli. Relasi approval polimorfik dan aturan konsistensi lintas FK tidak digambar.",
+  "entities": [
+    {
+      "id": "customers",
+      "name": "customers",
+      "columns": [
+        {
+          "name": "id",
+          "type": "BIGINT",
+          "primary_key": true
+        },
+        {
+          "name": "code",
+          "type": "VARCHAR(32)",
+          "unique": true
+        },
+        {
+          "name": "name",
+          "type": "VARCHAR(255)"
+        }
+      ]
+    },
+    {
+      "id": "projects",
+      "name": "projects",
+      "columns": [
+        {
+          "name": "id",
+          "type": "BIGINT",
+          "primary_key": true
+        },
+        {
+          "name": "customer_id",
+          "type": "BIGINT",
+          "references": {
+            "entity": "customers",
+            "column": "id"
+          }
+        },
+        {
+          "name": "code",
+          "type": "VARCHAR(32)",
+          "unique": true
+        },
+        {
+          "name": "status",
+          "type": "VARCHAR(32)"
+        }
+      ]
+    },
+    {
+      "id": "rabs",
+      "name": "rabs",
+      "columns": [
+        {
+          "name": "id",
+          "type": "BIGINT",
+          "primary_key": true
+        },
+        {
+          "name": "project_id",
+          "type": "BIGINT",
+          "references": {
+            "entity": "projects",
+            "column": "id"
+          }
+        },
+        {
+          "name": "version",
+          "type": "INT"
+        },
+        {
+          "name": "number",
+          "type": "VARCHAR(64)",
+          "unique": true,
+          "nullable": true
+        },
+        {
+          "name": "status",
+          "type": "VARCHAR(32)"
+        }
+      ]
+    },
+    {
+      "id": "proposals",
+      "name": "proposals",
+      "columns": [
+        {
+          "name": "id",
+          "type": "BIGINT",
+          "primary_key": true
+        },
+        {
+          "name": "project_id",
+          "type": "BIGINT",
+          "references": {
+            "entity": "projects",
+            "column": "id"
+          }
+        },
+        {
+          "name": "rab_id",
+          "type": "BIGINT",
+          "references": {
+            "entity": "rabs",
+            "column": "id"
+          }
+        },
+        {
+          "name": "rab_version",
+          "type": "INT"
+        },
+        {
+          "name": "needs_update",
+          "type": "BOOLEAN"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "id": "r1",
+      "parent": {
+        "entity": "customers",
+        "column": "id"
+      },
+      "child": {
+        "entity": "projects",
+        "column": "customer_id"
+      },
+      "parent_cardinality": "one",
+      "child_cardinality": "zero_or_many"
+    },
+    {
+      "id": "r2",
+      "parent": {
+        "entity": "projects",
+        "column": "id"
+      },
+      "child": {
+        "entity": "rabs",
+        "column": "project_id"
+      },
+      "parent_cardinality": "one",
+      "child_cardinality": "zero_or_many"
+    },
+    {
+      "id": "r3",
+      "parent": {
+        "entity": "projects",
+        "column": "id"
+      },
+      "child": {
+        "entity": "proposals",
+        "column": "project_id"
+      },
+      "parent_cardinality": "one",
+      "child_cardinality": "zero_or_many"
+    },
+    {
+      "id": "r4",
+      "parent": {
+        "entity": "rabs",
+        "column": "id"
+      },
+      "child": {
+        "entity": "proposals",
+        "column": "rab_id"
+      },
+      "parent_cardinality": "one",
+      "child_cardinality": "zero_or_many"
+    }
+  ]
+}

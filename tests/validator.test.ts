@@ -30,6 +30,25 @@ describe('validateAndNormalizeSpec', () => {
     expect(result.errors.map((issue) => issue.code)).toContain('DANGLING_EDGE_TARGET');
   });
 
+  it('rejects duplicate edge ids, swimlane ids, and annotation ids', () => {
+    const duplicateEdges = validateAndNormalizeSpec(spec({ edges: [
+      { id: 'same', source: 'start', target: 'work' },
+      { id: 'same', source: 'start', target: 'work' },
+    ] }));
+    expect(duplicateEdges.errors.some((issue) => issue.code === 'DUPLICATE_EDGE_ID')).toBe(true);
+
+    const duplicateLanes = validateAndNormalizeSpec(spec({
+      swimlanes: [{ id: 'lane', title: 'A' }, { id: 'lane', title: 'B' }],
+    }));
+    expect(duplicateLanes.errors.some((issue) => issue.code === 'DUPLICATE_SWIMLANE_ID')).toBe(true);
+
+    const duplicateAnnotations = validateAndNormalizeSpec(spec({ annotations: [
+      { id: 'note', text: 'One', target_ids: ['work'] },
+      { id: 'note', text: 'Two', target_ids: ['work'] },
+    ] }));
+    expect(duplicateAnnotations.errors.some((issue) => issue.code === 'DUPLICATE_ANNOTATION_ID')).toBe(true);
+  });
+
   it('downgrades Clause 11 incompatibility to warning unless strict ISO is enabled', () => {
     const incompatible = spec({ chart_type: 'data_flowchart', nodes: [{ id: 'd', symbol: 'decision', label: 'Choice' }], edges: [] });
     const lenient = validateAndNormalizeSpec(incompatible);
@@ -48,6 +67,11 @@ describe('validateAndNormalizeSpec', () => {
     expect(validateAndNormalizeSpec(spec({ chart_type: 'program_flowchart', nodes: [...nodes], edges: [] })).valid).toBe(true);
     const unmatched = validateAndNormalizeSpec(spec({ chart_type: 'program_flowchart', nodes: [nodes[0]], edges: [] }));
     expect(unmatched.errors.some((issue) => issue.code === 'UNPAIRED_LOOP_START')).toBe(true);
+    const emptyLabels = validateAndNormalizeSpec(spec({ chart_type: 'program_flowchart', nodes: [
+      { id: 'blank-start', symbol: 'loop_start', label: '' },
+      { id: 'blank-end', symbol: 'loop_end', label: '' },
+    ], edges: [] }));
+    expect(emptyLabels.errors.map((issue) => issue.code)).toEqual(expect.arrayContaining(['UNPAIRED_LOOP_START', 'UNPAIRED_LOOP_END']));
   });
 
   it('accepts N:1 connector pairing and rejects unpaired connectors in strict mode', () => {

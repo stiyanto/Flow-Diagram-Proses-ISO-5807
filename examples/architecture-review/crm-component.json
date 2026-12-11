@@ -1,0 +1,154 @@
+{
+  "title": "CRM | Component - Proposal dan Approval",
+  "level": "component",
+  "container_ref": "web",
+  "container_technology": "Laravel / Livewire - PHP",
+  "direction": "DOWN",
+  "boundary": {
+    "name": "CRM Web - lingkup Proposal",
+    "node_ids": [
+      "ui",
+      "proposal",
+      "policy",
+      "approval",
+      "export",
+      "data"
+    ]
+  },
+  "nodes": [
+    {
+      "id": "staff",
+      "kind": "person",
+      "name": "Tim internal",
+      "description": "Komersial, pemeriksa, GM"
+    },
+    {
+      "id": "ui",
+      "kind": "component",
+      "name": "Antarmuka Proposal",
+      "technology": "Livewire / PHP",
+      "description": "Editor dan aksi proposal"
+    },
+    {
+      "id": "proposal",
+      "kind": "component",
+      "name": "Layanan Proposal",
+      "technology": "PHP / Service",
+      "description": "Draft dari RAB final; needs_update"
+    },
+    {
+      "id": "policy",
+      "kind": "component",
+      "name": "Otorisasi Proposal",
+      "technology": "Laravel Policy / PHP",
+      "description": "Hak akses dan slot penandatangan"
+    },
+    {
+      "id": "approval",
+      "kind": "component",
+      "name": "Persetujuan Berurutan",
+      "technology": "PHP / Service",
+      "description": "Urutan slot dan status persetujuan"
+    },
+    {
+      "id": "export",
+      "kind": "component",
+      "name": "Ekspor Customer",
+      "technology": "DomPDF / PhpWord",
+      "description": "PDF/Word tanpa biaya vendor dan margin"
+    },
+    {
+      "id": "data",
+      "kind": "component",
+      "name": "Akses Data Proposal",
+      "technology": "Eloquent / PHP",
+      "description": "Proposal, RAB, approval dan audit"
+    },
+    {
+      "id": "db",
+      "kind": "datastore",
+      "name": "Database CRM",
+      "technology": "MySQL / MariaDB",
+      "description": "Penyimpanan data persisten"
+    },
+    {
+      "id": "files",
+      "kind": "datastore",
+      "name": "Dokumen privat",
+      "technology": "Filesystem hosting",
+      "description": "Berkas melalui route berizin"
+    }
+  ],
+  "relationships": [
+    {
+      "id": "use",
+      "source": "staff",
+      "target": "ui",
+      "label": "Kelola proposal",
+      "technology": "HTTPS"
+    },
+    {
+      "id": "edit",
+      "source": "ui",
+      "target": "proposal",
+      "label": "Kelola draft/aksi",
+      "technology": "PHP"
+    },
+    {
+      "id": "authorize",
+      "source": "proposal",
+      "target": "policy",
+      "label": "Cek izin",
+      "technology": "PHP"
+    },
+    {
+      "id": "approve",
+      "source": "proposal",
+      "target": "approval",
+      "label": "Ajukan persetujuan",
+      "technology": "PHP"
+    },
+    {
+      "id": "render",
+      "source": "proposal",
+      "target": "export",
+      "label": "Buat salinan aman",
+      "technology": "PHP"
+    },
+    {
+      "id": "persist",
+      "source": "proposal",
+      "target": "data",
+      "label": "Baca/simpan draft",
+      "technology": "PHP"
+    },
+    {
+      "id": "checkslot",
+      "source": "approval",
+      "target": "policy",
+      "label": "Cek slot aktif",
+      "technology": "PHP"
+    },
+    {
+      "id": "status",
+      "source": "approval",
+      "target": "data",
+      "label": "Simpan approval",
+      "technology": "PHP"
+    },
+    {
+      "id": "sql",
+      "source": "data",
+      "target": "db",
+      "label": "Baca/tulis",
+      "technology": "SQL"
+    },
+    {
+      "id": "file",
+      "source": "export",
+      "target": "files",
+      "label": "Simpan dokumen",
+      "technology": "File I/O"
+    }
+  ]
+}

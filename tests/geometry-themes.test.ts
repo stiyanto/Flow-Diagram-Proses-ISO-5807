@@ -37,10 +37,10 @@ describe('ISO 5807 geometry & themes', () => {
       W: { x: 17, y: 56 }, E: { x: 171, y: 56 }, N: { x: 94, y: 20 }, S: { x: 94, y: 92 },
     });
     expect(getSymbolPorts('parallel_mode', 10, 20, 200, 40, 'RIGHT')).toEqual({
-      W: { x: 10, y: 40 }, E: { x: 210, y: 40 }, N: { x: 110, y: 40 }, S: { x: 110, y: 40 },
+      W: { x: 14, y: 40 }, E: { x: 206, y: 40 }, N: { x: 110, y: 40 }, S: { x: 110, y: 40 },
     });
     expect(getSymbolPorts('parallel_mode', 10, 20, 40, 200, 'DOWN')).toEqual({
-      W: { x: 30, y: 120 }, E: { x: 30, y: 120 }, N: { x: 30, y: 20 }, S: { x: 30, y: 220 },
+      W: { x: 30, y: 120 }, E: { x: 30, y: 120 }, N: { x: 30, y: 24 }, S: { x: 30, y: 216 },
     });
   });
 
@@ -85,4 +85,15 @@ describe('ISO 5807 geometry & themes', () => {
     const custom = resolveTheme('corporate', { accent: '#0B4F6C' });
     expect(custom.nodeStyles.terminator.stroke).toBe('#0B4F6C');
   });
+});
+
+it('keeps Unicode graphemes intact at long-word wrapping boundaries',()=>{
+ for(const word of ['a'.repeat(19)+'😀','a'.repeat(19)+'👩🏽‍💻','a'.repeat(19)+'e\u0301','a'.repeat(19)+'🇮🇩']){
+  const lines=wrapLabelLines(word,132,12);
+  expect(lines.join('')).toBe(word);
+  expect(lines.every(line=>Buffer.from(line).toString('utf8')===line)).toBe(true);
+  const tail=new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(word);
+  const last=[...tail].at(-1)!.segment;
+  expect(lines.some(line=>line.endsWith(last))).toBe(true);
+ }
 });

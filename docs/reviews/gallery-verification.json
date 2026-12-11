@@ -1,0 +1,43 @@
+{
+  "checked_at": "2026-12-11T14:05:20.793Z",
+  "browser": "Headless Chrome",
+  "cards": 8,
+  "long_lane_header": {
+    "text_gap_px": 6.299995422363281,
+    "node_header_gap_px": 8
+  },
+  "images_loaded": true,
+  "architecture_filter_count": 4,
+  "orientation_dimensions": [
+    "297 × 210 mm",
+    "420 × 297 mm",
+    "330 × 215 mm"
+  ],
+  "mobile": {
+    "overflow": false,
+    "columns": 1
+  },
+  "usage_workflow_print": {
+    "page_count": 1,
+    "width_mm": 297,
+    "height_mm": 420,
+    "revision": true,
+    "revised_text": true,
+    "unique": true
+  },
+  "print_pdf_generated": true,
+  "print_verification": {
+    "page_count": 1,
+    "width_mm": 420.2,
+    "height_mm": 297
+  },
+  "export_controls": {
+    "printed": true,
+    "download": true,
+    "csp": true
+  },
+  "diagram_pngs": 8,
+  "svg_xml_validated": 16,
+  "unique_layer_ids": true,
+  "no_forbidden_svg_elements": true
+}

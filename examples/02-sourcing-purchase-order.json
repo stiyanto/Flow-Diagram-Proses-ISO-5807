@@ -1,0 +1,34 @@
+{
+  "chart_type": "business_process",
+  "title": "02 — Sourcing dan Purchase Order",
+  "direction": "RIGHT",
+  "swimlane_orientation": "horizontal",
+  "swimlanes": [
+    { "id": "procurement", "title": "Pengadaan", "role": "Mengelola proses pemilihan" },
+    { "id": "budget", "title": "Pemilik Anggaran", "role": "Menyetujui komitmen" }
+  ],
+  "iso9001": { "doc_id": "DEMO-PROC-001B", "revision": "00", "process_owner": "Fungsi Pengadaan (contoh)", "approved_by": "Pemilik Proses (contoh)" },
+  "nodes": [
+    { "id": "start", "symbol": "terminator", "label": "PR disetujui", "swimlane": "procurement" },
+    { "id": "request-quotes", "symbol": "process", "label": "Minta penawaran dari pemasok", "swimlane": "procurement" },
+    { "id": "evaluate", "symbol": "process", "label": "Evaluasi harga, mutu, dan lead time", "swimlane": "procurement" },
+    { "id": "decision", "symbol": "decision", "label": "Pemasok memenuhi kriteria?", "swimlane": "procurement" },
+    { "id": "alternative", "symbol": "manual_operation", "label": "Cari pemasok alternatif", "swimlane": "procurement" },
+    { "id": "authorize", "symbol": "decision", "label": "Komitmen disetujui?", "swimlane": "budget" },
+    { "id": "renegotiate", "symbol": "manual_operation", "label": "Negosiasikan ulang nilai dan syarat", "swimlane": "procurement" },
+    { "id": "po", "symbol": "document", "label": "Purchase order diterbitkan", "sublabel": "Harga · jumlah · syarat · jadwal", "swimlane": "procurement" },
+    { "id": "end", "symbol": "terminator", "label": "PO dikirim ke pemasok", "swimlane": "procurement" }
+  ],
+  "edges": [
+    { "id": "e1", "source": "start", "target": "request-quotes" },
+    { "id": "e2", "source": "request-quotes", "target": "evaluate" },
+    { "id": "e3", "source": "evaluate", "target": "decision" },
+    { "id": "e4", "source": "decision", "target": "authorize", "label": "Ya", "kind": "yes" },
+    { "id": "e5", "source": "decision", "target": "alternative", "label": "Tidak", "kind": "no" },
+    { "id": "e6", "source": "authorize", "target": "po", "label": "Ya", "kind": "yes" },
+    { "id": "e7", "source": "po", "target": "end" },
+    { "id": "e8", "source": "authorize", "target": "renegotiate", "label": "Tidak", "kind": "no" },
+    { "id": "e9", "source": "alternative", "target": "request-quotes", "label": "Evaluasi ulang", "kind": "loop" },
+    { "id": "e10", "source": "renegotiate", "target": "request-quotes", "label": "Ajukan ulang", "kind": "loop" }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "chart_type": "business_process",
+  "title": "Siklus Procure-to-Pay — Ringkasan",
+  "direction": "RIGHT",
+  "swimlane_orientation": "horizontal",
+  "swimlanes": [
+    { "id": "requester", "title": "Unit Peminta", "role": "Mengajukan kebutuhan" },
+    { "id": "budget", "title": "Pemilik Anggaran", "role": "Menilai otorisasi" },
+    { "id": "procurement", "title": "Pengadaan", "role": "Memilih pemasok dan memesan" },
+    { "id": "finance", "title": "Penerimaan & Keuangan", "role": "Memverifikasi dan membayar" }
+  ],
+  "iso9001": {
+    "doc_id": "DEMO-PROC-001",
+    "title": "Siklus Pengadaan Barang dan Jasa",
+    "subtitle": "Contoh demonstrasi — bukan prosedur organisasi",
+    "revision": "00",
+    "effective_date": "2026-01-01",
+    "process_owner": "Fungsi Pengadaan (contoh)",
+    "department": "Operasi (data dummy)",
+    "prepared_by": "Tim Proses (contoh)",
+    "reviewed_by": "Manajer (contoh)",
+    "approved_by": "Pemilik Proses (contoh)",
+    "inputs": ["Permintaan pembelian", "Spesifikasi", "Anggaran"],
+    "outputs": ["Purchase order", "Penerimaan tercatat", "Pembayaran tercatat"],
+    "kpis": ["Lead time pengadaan", "Penerimaan sesuai"],
+    "risks": ["Otorisasi tidak memadai", "Barang atau dokumen tidak sesuai"]
+  },
+  "nodes": [
+    { "id": "start", "symbol": "terminator", "label": "Mulai", "swimlane": "requester" },
+    { "id": "request", "symbol": "process", "label": "Ajukan kebutuhan dan purchase requisition", "swimlane": "requester" },
+    { "id": "authorize", "symbol": "decision", "label": "Anggaran dan otorisasi sesuai?", "swimlane": "budget" },
+    { "id": "revise", "symbol": "manual_operation", "label": "Lengkapi atau revisi permintaan", "swimlane": "requester" },
+    { "id": "source-po", "symbol": "process", "label": "Evaluasi pemasok dan terbitkan PO", "swimlane": "procurement" },
+    { "id": "receive-pay", "symbol": "process", "label": "Periksa penerimaan, cocokkan invoice, bayar", "swimlane": "finance" },
+    { "id": "end", "symbol": "terminator", "label": "Selesai", "swimlane": "finance" }
+  ],
+  "edges": [
+    { "id": "e1", "source": "start", "target": "request" },
+    { "id": "e2", "source": "request", "target": "authorize" },
+    { "id": "e3", "source": "authorize", "target": "source-po", "label": "Ya", "kind": "yes" },
+    { "id": "e4", "source": "authorize", "target": "revise", "label": "Belum", "kind": "no" },
+    { "id": "e5", "source": "source-po", "target": "receive-pay" },
+    { "id": "e6", "source": "receive-pay", "target": "end" },
+    { "id": "e7", "source": "revise", "target": "request", "label": "Ajukan ulang", "kind": "loop" }
+  ]
+}

@@ -1,0 +1,142 @@
+{
+  "chart_type": "business_process",
+  "title": "DEMO | Persetujuan proposal kantor",
+  "direction": "DOWN",
+  "swimlane_orientation": "vertical",
+  "swimlanes": [
+    {
+      "id": "pic",
+      "title": "PIC Komersial",
+      "role": "Siapkan dan kirim"
+    },
+    {
+      "id": "reviewer",
+      "title": "Pemeriksa",
+      "role": "Review isi proposal"
+    },
+    {
+      "id": "gm",
+      "title": "GM",
+      "role": "Persetujuan akhir"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "start",
+      "symbol": "terminator",
+      "label": "Mulai",
+      "swimlane": "pic"
+    },
+    {
+      "id": "prepare",
+      "symbol": "process",
+      "label": "Siapkan proposal dari RAB final",
+      "swimlane": "pic"
+    },
+    {
+      "id": "proposal",
+      "symbol": "document",
+      "label": "Draft proposal customer",
+      "swimlane": "pic"
+    },
+    {
+      "id": "review",
+      "symbol": "process",
+      "label": "Periksa isi dan beri catatan",
+      "swimlane": "reviewer"
+    },
+    {
+      "id": "approve",
+      "symbol": "decision",
+      "label": "Proposal layak disetujui?",
+      "swimlane": "gm"
+    },
+    {
+      "id": "revise",
+      "symbol": "manual_operation",
+      "label": "Revisi proposal sesuai catatan",
+      "swimlane": "pic"
+    },
+    {
+      "id": "sign",
+      "symbol": "process",
+      "label": "Setujui dan tanda tangani",
+      "swimlane": "gm"
+    },
+    {
+      "id": "send",
+      "symbol": "process",
+      "label": "Kirim dan catat waktu pengiriman",
+      "swimlane": "pic"
+    },
+    {
+      "id": "end",
+      "symbol": "terminator",
+      "label": "Selesai",
+      "swimlane": "pic"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "source": "start",
+      "target": "prepare"
+    },
+    {
+      "id": "e2",
+      "source": "prepare",
+      "target": "proposal"
+    },
+    {
+      "id": "e3",
+      "source": "proposal",
+      "target": "review"
+    },
+    {
+      "id": "e4",
+      "source": "review",
+      "target": "approve"
+    },
+    {
+      "id": "e5",
+      "source": "approve",
+      "target": "sign",
+      "label": "Ya",
+      "kind": "yes"
+    },
+    {
+      "id": "e6",
+      "source": "approve",
+      "target": "revise",
+      "label": "Perlu revisi",
+      "kind": "no",
+      "source_side": "W",
+      "target_side": "E"
+    },
+    {
+      "id": "e7",
+      "source": "revise",
+      "target": "review",
+      "label": "Ajukan ulang",
+      "kind": "loop",
+      "source_side": "N",
+      "target_side": "W"
+    },
+    {
+      "id": "e8",
+      "source": "sign",
+      "target": "send"
+    },
+    {
+      "id": "e9",
+      "source": "send",
+      "target": "end"
+    }
+  ],
+  "iso9001": {
+    "doc_id": "DEMO-USAGE-001",
+    "revision": "0.2",
+    "process_owner": "Tim Komersial (dummy)",
+    "approved_by": "Skenario uji, bukan persetujuan nyata"
+  }
+}

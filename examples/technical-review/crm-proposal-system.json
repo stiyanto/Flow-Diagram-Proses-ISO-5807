@@ -1,0 +1,130 @@
+{
+  "chart_type": "system_flowchart",
+  "title": "CRM | Penerbitan proposal dari RAB final",
+  "direction": "DOWN",
+  "nodes": [
+    {
+      "id": "start",
+      "symbol": "terminator",
+      "label": "Mulai"
+    },
+    {
+      "id": "input",
+      "symbol": "manual_input",
+      "label": "Pilih project dan versi RAB"
+    },
+    {
+      "id": "load",
+      "symbol": "process",
+      "label": "Muat RAB; periksa hak akses"
+    },
+    {
+      "id": "valid",
+      "symbol": "decision",
+      "label": "RAB final dan akses sah?"
+    },
+    {
+      "id": "error",
+      "symbol": "display",
+      "label": "Tampilkan alasan; pilih ulang"
+    },
+    {
+      "id": "fee",
+      "symbol": "process",
+      "label": "Ambil fee dari RAB final"
+    },
+    {
+      "id": "sanitize",
+      "symbol": "process",
+      "label": "Hapus biaya vendor dan margin"
+    },
+    {
+      "id": "save",
+      "symbol": "process",
+      "label": "Simpan snapshot proposal"
+    },
+    {
+      "id": "store",
+      "symbol": "stored_data",
+      "label": "Proposal + referensi versi RAB"
+    },
+    {
+      "id": "pdf",
+      "symbol": "document",
+      "label": "Proposal customer (PDF)"
+    },
+    {
+      "id": "end",
+      "symbol": "terminator",
+      "label": "Selesai"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "source": "start",
+      "target": "input"
+    },
+    {
+      "id": "e2",
+      "source": "input",
+      "target": "load"
+    },
+    {
+      "id": "e3",
+      "source": "load",
+      "target": "valid"
+    },
+    {
+      "id": "e4",
+      "source": "valid",
+      "target": "fee",
+      "label": "Ya",
+      "source_side": "S",
+      "kind": "yes"
+    },
+    {
+      "id": "e5",
+      "source": "valid",
+      "target": "error",
+      "label": "Tidak",
+      "source_side": "W",
+      "target_side": "E",
+      "kind": "no"
+    },
+    {
+      "id": "e6",
+      "source": "error",
+      "target": "input",
+      "label": "Pilih ulang",
+      "source_side": "N",
+      "target_side": "W",
+      "kind": "loop"
+    },
+    {
+      "id": "e7",
+      "source": "fee",
+      "target": "sanitize"
+    },
+    {
+      "id": "e8",
+      "source": "sanitize",
+      "target": "save"
+    },
+    {
+      "id": "e9",
+      "source": "save",
+      "target": "store"
+    },
+    {
+      "id": "e10",
+      "source": "store",
+      "target": "pdf"
+    },
+    {
+      "id": "e11",
+      "source": "pdf",
+      "target": "end"
+    }
+  ]
+}

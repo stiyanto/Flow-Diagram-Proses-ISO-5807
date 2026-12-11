@@ -1,0 +1,44 @@
+{
+  "checked_at": "2026-12-11T14:10:20.016Z",
+  "node": "v24.21.0",
+  "source": "release-archive",
+  "commands": [
+    "ci --ignore-scripts",
+    "run build",
+    "test",
+    "audit --json"
+  ],
+  "server_version": "0.1.1",
+  "tool_count": 8,
+  "tools": [
+    "generate_erd",
+    "generate_flowchart",
+    "generate_sequence_diagram",
+    "generate_system_architecture",
+    "get_flowchart_brief",
+    "get_flowchart_template",
+    "list_iso_symbols",
+    "validate_flowchart"
+  ],
+  "generation": {
+    "notation": "Crow's Foot ERD",
+    "geometry_ok": true,
+    "output_formats": [
+      "svg",
+      "html"
+    ]
+  },
+  "registration": {
+    "preserves_other_entries": true,
+    "backup_matches_original": true,
+    "registered_path_matches": true
+  },
+  "audit": {
+    "info": 0,
+    "low": 0,
+    "moderate": 0,
+    "high": 0,
+    "critical": 0,
+    "total": 0
+  }
+}

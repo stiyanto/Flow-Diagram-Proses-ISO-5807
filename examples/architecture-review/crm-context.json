@@ -1,0 +1,57 @@
+{
+  "title": "CRM | System Context",
+  "level": "context",
+  "direction": "RIGHT",
+  "nodes": [
+    {
+      "id": "staff",
+      "kind": "person",
+      "name": "Tim internal",
+      "description": "Mengelola aktivitas komersial"
+    },
+    {
+      "id": "customer",
+      "kind": "person",
+      "name": "Customer",
+      "external": true,
+      "description": "Review dan persetujuan proposal"
+    },
+    {
+      "id": "crm",
+      "kind": "system",
+      "name": "Sistem CRM",
+      "description": "Project, RAB, proposal dan approval"
+    },
+    {
+      "id": "mail",
+      "kind": "system",
+      "name": "Layanan email",
+      "external": true,
+      "technology": "SMTP",
+      "description": "Mengirim notifikasi"
+    }
+  ],
+  "relationships": [
+    {
+      "id": "r1",
+      "source": "staff",
+      "target": "crm",
+      "label": "Operasikan CRM",
+      "technology": "HTTPS"
+    },
+    {
+      "id": "r2",
+      "source": "customer",
+      "target": "crm",
+      "label": "Review proposal",
+      "technology": "HTTPS"
+    },
+    {
+      "id": "r3",
+      "source": "crm",
+      "target": "mail",
+      "label": "Kirim notifikasi",
+      "technology": "SMTP"
+    }
+  ]
+}

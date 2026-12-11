@@ -1,0 +1,103 @@
+{
+  "generated_at": "2026-12-11T14:05:14.779Z",
+  "families": 5,
+  "views": 8,
+  "examples": [
+    {
+      "name": "01 · System flowchart teknis",
+      "tool": "generate_flowchart",
+      "geometry_ok": true,
+      "page": {
+        "page_size": "A3-portrait",
+        "width_mm": 297,
+        "height_mm": 420,
+        "scale_factor": 1.2434276334350713
+      },
+      "validation_warnings": []
+    },
+    {
+      "name": "02 · Swimlane nonteknis",
+      "tool": "generate_flowchart",
+      "geometry_ok": true,
+      "page": {
+        "page_size": "A3-portrait",
+        "width_mm": 297,
+        "height_mm": 420,
+        "scale_factor": 1.0429843810507293
+      },
+      "validation_warnings": []
+    },
+    {
+      "name": "03 · System Context",
+      "tool": "generate_system_architecture",
+      "geometry_ok": true,
+      "page": {
+        "page_size": "A3-landscape",
+        "width_mm": 420,
+        "height_mm": 297,
+        "scale_factor": 0.8929410139522034
+      },
+      "validation_warnings": []
+    },
+    {
+      "name": "04 · Container",
+      "tool": "generate_system_architecture",
+      "geometry_ok": true,
+      "page": {
+        "page_size": "A3-portrait",
+        "width_mm": 297,
+        "height_mm": 420,
+        "scale_factor": 1.0220409195838471
+      },
+      "validation_warnings": []
+    },
+    {
+      "name": "05 · Component",
+      "tool": "generate_system_architecture",
+      "geometry_ok": true,
+      "page": {
+        "page_size": "A3-portrait",
+        "width_mm": 297,
+        "height_mm": 420,
+        "scale_factor": 0.7312878993574079
+      },
+      "validation_warnings": []
+    },
+    {
+      "name": "06 · Deployment",
+      "tool": "generate_system_architecture",
+      "geometry_ok": true,
+      "page": {
+        "page_size": "A3-portrait",
+        "width_mm": 297,
+        "height_mm": 420,
+        "scale_factor": 0.7754845778863726
+      },
+      "validation_warnings": []
+    },
+    {
+      "name": "07 · Sequence",
+      "tool": "generate_sequence_diagram",
+      "geometry_ok": true,
+      "page": {
+        "page_size": "A3-landscape",
+        "width_mm": 420,
+        "height_mm": 297,
+        "scale_factor": 1.1394993536255729
+      },
+      "validation_warnings": []
+    },
+    {
+      "name": "08 · ERD",
+      "tool": "generate_erd",
+      "geometry_ok": true,
+      "page": {
+        "page_size": "A3-landscape",
+        "width_mm": 420,
+        "height_mm": 297,
+        "scale_factor": 0.829852790140363
+      },
+      "validation_warnings": []
+    }
+  ]
+}

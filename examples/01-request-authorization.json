@@ -1,0 +1,101 @@
+{
+  "chart_type": "business_process",
+  "title": "01 — Permintaan dan Otorisasi Anggaran",
+  "direction": "RIGHT",
+  "swimlane_orientation": "horizontal",
+  "swimlanes": [
+    {
+      "id": "requester",
+      "title": "Unit Peminta",
+      "role": "Menyiapkan kebutuhan"
+    },
+    {
+      "id": "budget",
+      "title": "Pemilik Anggaran",
+      "role": "Memeriksa dan mengotorisasi"
+    }
+  ],
+  "iso9001": {
+    "doc_id": "DEMO-PROC-001A",
+    "revision": "00",
+    "process_owner": "Fungsi Pengadaan (contoh)",
+    "approved_by": "Pemilik Proses (contoh)"
+  },
+  "nodes": [
+    {
+      "id": "start",
+      "symbol": "terminator",
+      "label": "Ada kebutuhan",
+      "swimlane": "requester"
+    },
+    {
+      "id": "prepare",
+      "symbol": "process",
+      "label": "Siapkan purchase requisition",
+      "sublabel": "Spesifikasi · justifikasi · tanggal dibutuhkan",
+      "swimlane": "requester"
+    },
+    {
+      "id": "document",
+      "symbol": "document",
+      "label": "Purchase requisition",
+      "swimlane": "requester"
+    },
+    {
+      "id": "decision",
+      "symbol": "decision",
+      "label": "Lengkap dan sesuai anggaran?",
+      "swimlane": "budget"
+    },
+    {
+      "id": "revise",
+      "symbol": "manual_operation",
+      "label": "Perbaiki informasi permintaan",
+      "swimlane": "requester"
+    },
+    {
+      "id": "approved",
+      "symbol": "terminator",
+      "label": "PR disetujui",
+      "swimlane": "budget"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "source": "start",
+      "target": "prepare"
+    },
+    {
+      "id": "e2",
+      "source": "prepare",
+      "target": "document"
+    },
+    {
+      "id": "e3",
+      "source": "document",
+      "target": "decision"
+    },
+    {
+      "id": "e4",
+      "source": "decision",
+      "target": "approved",
+      "label": "Ya",
+      "kind": "yes"
+    },
+    {
+      "id": "e5",
+      "source": "decision",
+      "target": "revise",
+      "label": "Belum",
+      "kind": "no"
+    },
+    {
+      "id": "e6",
+      "source": "revise",
+      "target": "document",
+      "label": "Ajukan ulang",
+      "kind": "loop"
+    }
+  ]
+}

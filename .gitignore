@@ -6,3 +6,9 @@ spike/
 *.skill
 /AGENTS.md
 /CLAUDE.md
+.env
+.env.*
+!.env.example
+*.log
+
+/release/

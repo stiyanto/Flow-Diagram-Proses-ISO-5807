@@ -1,0 +1,34 @@
+{
+  "chart_type": "business_process",
+  "title": "03 — Penerimaan, Invoice, dan Pembayaran",
+  "direction": "RIGHT",
+  "swimlane_orientation": "horizontal",
+  "swimlanes": [
+    { "id": "receiving", "title": "Penerimaan", "role": "Memeriksa barang/jasa" },
+    { "id": "finance", "title": "Keuangan", "role": "Mencocokkan dokumen dan membayar" }
+  ],
+  "iso9001": { "doc_id": "DEMO-PROC-001C", "revision": "00", "process_owner": "Fungsi Pengadaan (contoh)", "approved_by": "Pemilik Proses (contoh)" },
+  "nodes": [
+    { "id": "start", "symbol": "terminator", "label": "Barang/jasa tiba", "swimlane": "receiving" },
+    { "id": "inspect", "symbol": "process", "label": "Periksa jumlah dan spesifikasi", "swimlane": "receiving" },
+    { "id": "conforming", "symbol": "decision", "label": "Sesuai purchase order?", "swimlane": "receiving" },
+    { "id": "claim", "symbol": "manual_operation", "label": "Catat ketidaksesuaian dan ajukan klaim", "swimlane": "receiving" },
+    { "id": "match", "symbol": "process", "label": "Cocokkan PO, bukti terima, dan invoice", "swimlane": "finance" },
+    { "id": "documents-match", "symbol": "decision", "label": "Dokumen lengkap dan cocok?", "swimlane": "finance" },
+    { "id": "resolve", "symbol": "manual_operation", "label": "Selesaikan selisih dan dokumentasikan", "swimlane": "finance" },
+    { "id": "pay", "symbol": "process", "label": "Setujui dan catat pembayaran", "swimlane": "finance" },
+    { "id": "end", "symbol": "terminator", "label": "Selesai", "swimlane": "finance" }
+  ],
+  "edges": [
+    { "id": "e1", "source": "start", "target": "inspect" },
+    { "id": "e2", "source": "inspect", "target": "conforming" },
+    { "id": "e3", "source": "conforming", "target": "match", "label": "Ya", "kind": "yes" },
+    { "id": "e4", "source": "conforming", "target": "claim", "label": "Tidak", "kind": "no" },
+    { "id": "e5", "source": "match", "target": "documents-match" },
+    { "id": "e6", "source": "documents-match", "target": "pay", "label": "Ya", "kind": "yes" },
+    { "id": "e7", "source": "documents-match", "target": "resolve", "label": "Tidak", "kind": "no" },
+    { "id": "e8", "source": "pay", "target": "end" },
+    { "id": "e9", "source": "claim", "target": "inspect", "label": "Setelah koreksi", "kind": "loop" },
+    { "id": "e10", "source": "resolve", "target": "match", "label": "Verifikasi ulang", "kind": "loop" }
+  ]
+}

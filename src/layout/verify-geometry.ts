@@ -1,4 +1,5 @@
-import { getSymbolPorts } from '../iso/geometry.js';
+import { routeIntersectsBox } from './edge-labels.js';
+import { getSymbolPort, getSymbolPorts } from '../iso/geometry.js';
 import type { Point } from '../iso/geometry.js';
 import type { LayoutResult, RoutedEdge } from './types.js';
 type Box={x:number;y:number;width:number;height:number};const EPS=.5;
@@ -12,15 +13,22 @@ function segConflict(a:Point,b:Point,c:Point,d:Point){const h1=Math.abs(a.y-b.y)
 export function verifyLayoutGeometry(layout:LayoutResult):{ok:boolean;warnings:string[]}{
  const w:string[]=[],nodes=new Map(layout.nodes.map(n=>[n.id,n]));
  for(let i=0;i<layout.nodes.length;i++){const a=layout.nodes[i]!;if(a.width<=0||a.height<=0||!Number.isFinite(a.x+a.y+a.width+a.height))w.push(`Invalid bounds: ${a.id}`);
-  if(layout.lanes.length){const lane=layout.lanes.find(l=>l.id===a.laneId);if(!lane)w.push(`Unknown assigned lane: ${a.id} -> ${a.laneId}`);else if(!(lane.x<=a.x&&lane.y<=a.y&&lane.x+lane.width>=a.x+a.width&&lane.y+lane.height>=a.y+a.height))w.push(`Node outside assigned lane: ${a.id}`)}
+  if(layout.lanes.length){const lane=layout.lanes.find(l=>l.id===a.laneId);if(!lane)w.push(`Unknown assigned lane: ${a.id} -> ${a.laneId}`);else if(!(lane.x<=a.x&&lane.y<=a.y&&lane.x+lane.width>=a.x+a.width&&lane.y+lane.height>=a.y+a.height))w.push(`Node outside assigned lane: ${a.id}`);if(lane?.headerHeight&&a.y<lane.y+lane.headerHeight-.01)w.push(`Node overlaps lane header: ${a.id}`)}
   for(let j=i+1;j<layout.nodes.length;j++)if(overlap(a,layout.nodes[j]!))w.push(`Node overlap: ${a.id}, ${layout.nodes[j]!.id}`);
  }
  for(let i=0;i<layout.lanes.length;i++)for(let j=i+1;j<layout.lanes.length;j++)if(overlap(layout.lanes[i]!,layout.lanes[j]!))w.push(`Lane overlap: ${layout.lanes[i]!.id}, ${layout.lanes[j]!.id}`);
  for(const e of layout.edges){if(e.points.length<2){w.push(`Missing route: ${e.id}`);continue}const s=nodes.get(e.source),t=nodes.get(e.target),first=e.points[0]!,last=e.points.at(-1)!;
   if(s){const p=e.sourcePort??getSymbolPorts(s.symbol,s.x,s.y,s.width,s.height,layout.direction)[side(e,layout.direction,true,s!,t!)];if(!near(p,first))w.push(`Source requested port mismatch: ${e.id}`);if(!outward(first,e.points[1]!,side(e,layout.direction,true,s!,t!)))w.push(`Source stub violates requested port: ${e.id}`)}
   if(t){const p=e.targetPort??getSymbolPorts(t.symbol,t.x,t.y,t.width,t.height,layout.direction)[side(e,layout.direction,false,t!,s!)],prev=e.points.at(-2)!;if(!near(p,last))w.push(`Target requested port mismatch: ${e.id}`);if(!outward(last,prev,side(e,layout.direction,false,t!,s!)))w.push(`Target stub violates requested port: ${e.id}`)}
+  for(const [node,point,isSource] of [[s,first,true],[t,last,false]] as const){
+   if(!node)continue;
+   const portSide=side(e,layout.direction,isSource,node,(isSource?t:s)!),vertical=portSide==='N'||portSide==='S';
+   const fraction=vertical?(point.x-node.x)/node.width:(point.y-node.y)/node.height;
+   const boundary=getSymbolPort(node.symbol,node.x,node.y,node.width,node.height,portSide,fraction,layout.direction);
+   if(!near(boundary,point))w.push(`Endpoint detached from symbol: ${e.id}, ${node.id}`);
+  }
   for(let i=1;i<e.points.length;i++){const a=e.points[i-1]!,b=e.points[i]!;if(Math.abs(a.x-b.x)>EPS&&Math.abs(a.y-b.y)>EPS)w.push(`Non-orthogonal segment: ${e.id}`);for(const n of layout.nodes){if(n.id===e.source&&i===1||n.id===e.target&&i===e.points.length-1)continue;if(hit(a,b,n))w.push(`Edge ${e.id} crosses node ${n.id}`)}if(a.x<0||a.y<0||b.x<0||b.y<0||a.x>layout.width||b.x>layout.width||a.y>layout.height||b.y>layout.height)w.push(`Edge outside layout bounds: ${e.id}`)}
-  if(e.labelBounds){if(layout.nodes.some(n=>overlap(n,e.labelBounds!)))w.push(`Label overlaps node: ${e.id}`);for(const other of layout.edges)if(other!==e&&other.labelBounds&&overlap(other.labelBounds,e.labelBounds))w.push(`Label overlaps label: ${e.id}, ${other.id}`)}
+  if(e.labelBounds){for(const route of layout.edges)if(routeIntersectsBox(route.points,e.labelBounds,4))w.push(`Label intersects route: ${e.id}, ${route.id}`);if(layout.nodes.some(n=>overlap(n,e.labelBounds!)))w.push(`Label overlaps node: ${e.id}`);for(const other of layout.edges)if(other!==e&&other.labelBounds&&overlap(other.labelBounds,e.labelBounds))w.push(`Label overlaps label: ${e.id}, ${other.id}`)}
  }
  for(let i=0;i<layout.edges.length;i++)for(let j=i+1;j<layout.edges.length;j++){const a=layout.edges[i]!,b=layout.edges[j]!;for(let x=1;x<a.points.length;x++)for(let y=1;y<b.points.length;y++){const a0=a.points[x-1]!,a1=a.points[x]!,b0=b.points[y-1]!,b1=b.points[y]!;const sharedLead=a.source===b.source&&x<=2&&y<=2&&sharedRay(a0,a1,b0,b1),sharedTail=a.target===b.target&&x>=a.points.length-2&&y>=b.points.length-2&&sharedRay(a1,a0,b1,b0);if(!sharedLead&&!sharedTail&&segConflict(a0,a1,b0,b1))w.push(`Edge segment collision: ${a.id}, ${b.id}`)}}
  for(const a of layout.annotations)if(layout.nodes.some(n=>overlap(n,a)))w.push(`Annotation overlap: ${a.id}`);

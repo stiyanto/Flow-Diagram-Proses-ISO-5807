@@ -20,43 +20,93 @@ export function getDefaultSize(symbol: IsoSymbolKey, direction: 'RIGHT' | 'DOWN'
   return sizes[symbol] ?? { width: 168, height: 72 };
 }
 
-export function getSymbolPorts(symbol: IsoSymbolKey, x: number, y: number, w: number, h: number, direction: 'RIGHT' | 'DOWN' = 'RIGHT'): SymbolPorts {
-  let west = 0, east = w, north = 0, south = h;
-  if (symbol === 'data') { west = 8; east = w - 8; }
-  if (symbol === 'stored_data') east = w - 14;
-  if (symbol === 'sequential_storage') { west = w / 2 - 34; east = w / 2 + 34; north = h / 2 - 34; }
-  if (symbol === 'document') south = h - 4;
-  if (symbol === 'manual_input') north = 8;
-  if (symbol === 'punched_tape') { north = 3; south = h - 3; }
-  if (symbol === 'manual_operation') { west = 7; east = w - 7; }
-  if (symbol === 'parallel_mode') {
-    // Port semantics follow the flow axis, regardless of caller-supplied shape dimensions.
-    if (direction === 'RIGHT') { west = 0; east = w; north = h / 2; south = h / 2; }
-    else { west = w / 2; east = w / 2; north = 0; south = h; }
+/** Intersect a horizontal/vertical connection with the visible symbol boundary.
+ * Fractions distribute multiple ports along one side; they are not box-edge anchors.
+ */
+export function getSymbolPort(symbol:IsoSymbolKey,x:number,y:number,w:number,h:number,side:keyof SymbolPorts,fraction=.5,direction:'RIGHT'|'DOWN'='RIGHT'):Point {
+ const f=Math.max(.001,Math.min(.999,fraction)),vertical=side==='N'||side==='S';
+ const u=w*f,v=h*f;
+ let points:Point[]=[];
+ const polygon=(pairs:number[][])=>{points=pairs.map(([px,py])=>({x:px!,y:py!}));};
+ const quad=(a:Point,c:Point,b:Point)=>{for(let i=0;i<=256;i++){const t=i/256;points.push({x:(1-t)**2*a.x+2*(1-t)*t*c.x+t*t*b.x,y:(1-t)**2*a.y+2*(1-t)*t*c.y+t*t*b.y});}};
+ if(symbol==='parallel_mode')return direction==='RIGHT'?{x:x+(side==='W'?4:side==='E'?w-4:w/2),y:y+(vertical?h/2:v)}:{x:x+(vertical?u:w/2),y:y+(side==='N'?4:side==='S'?h-4:h/2)};
+ switch(symbol){
+  case 'data':polygon([[16,0],[w,0],[w-16,h],[0,h]]);break;
+  case 'manual_input':polygon([[0,16],[w,0],[w,h],[0,h]]);break;
+  case 'manual_operation':polygon([[0,0],[w,0],[w-14,h],[14,h]]);break;
+  case 'decision':polygon([[w/2,0],[w,h/2],[w/2,h],[0,h/2]]);break;
+  case 'preparation':polygon([[18,0],[w-18,0],[w,h/2],[w-18,h],[18,h],[0,h/2]]);break;
+  case 'card':polygon([[0,18],[18,0],[w,0],[w,h],[0,h]]);break;
+  case 'loop_start':polygon([[14,0],[w,0],[w,h],[0,h],[0,14]]);break;
+  case 'loop_end':polygon([[0,0],[w,0],[w,h-14],[w-14,h],[0,h]]);break;
+  case 'stored_data':
+   // Convex left and concave right sides, ISO 5807 9.1.1.2.
+   quad({x:14,y:0},{x:-14,y:h/2},{x:14,y:h});
+   quad({x:w,y:h},{x:w-28,y:h/2},{x:w,y:0});break;
+  case 'display':
+   polygon([[20,0],[w-20,0]]);quad({x:w-20,y:0},{x:w+20,y:h/2},{x:w-20,y:h});
+   points.push({x:20,y:h});quad({x:20,y:h},{x:0,y:h*.75},{x:0,y:h/2});quad({x:0,y:h/2},{x:0,y:h*.25},{x:20,y:0});break;
+  case 'direct_storage':
+   // Horizontal cylinder; the left cap is convex and the right cap is elliptical.
+   for(let i=0;i<=256;i++){const t=Math.PI/2+i*Math.PI/256;points.push({x:12+12*Math.cos(t),y:h/2+h/2*Math.sin(t)});}
+   for(let i=0;i<=256;i++){const t=-Math.PI/2+i*Math.PI/256;points.push({x:w-12+12*Math.cos(t),y:h/2+h/2*Math.sin(t)});}break;
+  case 'document':
+   polygon([[0,0],[w,0],[w,h-8]]);quad({x:w,y:h-8},{x:w*.75,y:h+4},{x:w/2,y:h-4});quad({x:w/2,y:h-4},{x:w*.25,y:h-12},{x:0,y:h-4});break;
+  case 'punched_tape':
+   quad({x:0,y:6},{x:w/4,y:-6},{x:w/2,y:6});quad({x:w/2,y:6},{x:w*.75,y:18},{x:w,y:6});
+   points.push({x:w,y:h-6});quad({x:w,y:h-6},{x:w*.75,y:h+6},{x:w/2,y:h-6});quad({x:w/2,y:h-6},{x:w/4,y:h-18},{x:0,y:h-6});break;
+  case 'connector':case 'sequential_storage':{
+   const r=symbol==='connector'?Math.min(w,h)/2:34;
+   const at=vertical?Math.max(w/2-r+.001,Math.min(w/2+r-.001,u)):Math.max(h/2-r+.001,Math.min(h/2+r-.001,v));
+   const cross=vertical?at-w/2:at-h/2,offset=Math.sqrt(Math.max(0,r*r-cross*cross));
+   return vertical?{x:x+at,y:y+h/2+(side==='N'?-offset:offset)}:{x:x+w/2+(side==='W'?-offset:offset),y:y+at};
   }
-  if (symbol === 'connector') { west = 0; east = w; north = h / 2; south = h; /* corrected below for circle */
-    west = w / 2 - Math.min(w, h) / 2; east = w / 2 + Math.min(w, h) / 2; north = h / 2 - Math.min(w, h) / 2; }
-  return { W: { x: x + west, y: y + h / 2 }, E: { x: x + east, y: y + h / 2 }, N: { x: x + w / 2, y: y + north }, S: { x: x + w / 2, y: y + south } };
+  case 'terminator':{
+   const r=Math.min(w,h)/2;
+   if(vertical){const dx=u<r?u-r:u>w-r?u-(w-r):0,dy=Math.sqrt(Math.max(0,r*r-dx*dx));return{x:x+u,y:y+(side==='N'?r-dy:h-r+dy)};}
+   const dy=v<r?v-r:v>h-r?v-(h-r):0,dx=Math.sqrt(Math.max(0,r*r-dy*dy));return{x:x+(side==='W'?r-dx:w-r+dx),y:y+v};
+  }
+  default:polygon([[0,0],[w,0],[w,h],[0,h]]);
+ }
+ const hits:number[]=[];
+ for(let i=0;i<points.length;i++){
+  const a=points[i]!,b=points[(i+1)%points.length]!,aa=vertical?a.x:a.y,bb=vertical?b.x:b.y,at=vertical?u:v;
+  if(Math.abs(bb-aa)<1e-9)continue;
+  const t=(at-aa)/(bb-aa);if(t>=-1e-9&&t<=1+1e-9)hits.push(vertical?a.y+t*(b.y-a.y):a.x+t*(b.x-a.x));
+ }
+ const coordinate=(side==='N'||side==='W')?Math.min(...hits):Math.max(...hits);
+ return vertical?{x:x+u,y:y+coordinate}:{x:x+coordinate,y:y+v};
 }
+
+export function getSymbolPorts(symbol:IsoSymbolKey,x:number,y:number,w:number,h:number,direction:'RIGHT'|'DOWN'='RIGHT'):SymbolPorts {
+ return {W:getSymbolPort(symbol,x,y,w,h,'W',.5,direction),E:getSymbolPort(symbol,x,y,w,h,'E',.5,direction),N:getSymbolPort(symbol,x,y,w,h,'N',.5,direction),S:getSymbolPort(symbol,x,y,w,h,'S',.5,direction)};
+}
+
+const labelSegmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
 
 export function wrapLabelLines(text: string, maxWidthPx: number, fontSize = 12): string[] {
   const maxChars = Math.max(1, Math.floor(maxWidthPx / (fontSize * 0.55)));
   const result: string[] = [];
   for (const paragraph of text.split(/\r?\n/)) {
     const words = paragraph.split(/\s+/).filter(Boolean);
-    let line = '';
+    let line = '', lineLength = 0;
     for (const word of words) {
-      if (word.length > maxChars) {
-        if (line) { result.push(line); line = ''; }
-        for (let i = 0; i < word.length; i += maxChars) result.push(word.slice(i, i + maxChars));
-      } else if (!line) line = word;
-      else if ((line + ' ' + word).length <= maxChars) line += ' ' + word;
-      else { result.push(line); line = word; }
+      const units = [...labelSegmenter.segment(word)].map(part => part.segment);
+      if (units.length > maxChars) {
+        if (line) { result.push(line); line = ''; lineLength = 0; }
+        for (let i = 0; i < units.length; i += maxChars) result.push(units.slice(i, i + maxChars).join(''));
+      } else if (!line) { line = word; lineLength = units.length; }
+      else if (lineLength + 1 + units.length <= maxChars) { line += ' ' + word; lineLength += 1 + units.length; }
+      else { result.push(line); line = word; lineLength = units.length; }
     }
     if (line) result.push(line);
     if (!words.length) result.push('');
   }
   return result.length ? result : [''];
+}
+
+export function symbolLabelWidth(symbol:IsoSymbolKey,width:number){
+ return width*((symbol==='decision'||symbol==='preparation')?.52:['manual_operation','data','display','manual_input'].includes(symbol)?.72:.82);
 }
 
 export function renderSymbolShape(symbol: IsoSymbolKey, x: number, y: number, w: number, h: number, style: NodeThemeStyle, direction: 'RIGHT' | 'DOWN' = 'RIGHT', label = ''): string {
@@ -65,15 +115,15 @@ export function renderSymbolShape(symbol: IsoSymbolKey, x: number, y: number, w:
   let shape: string;
   switch (symbol) {
     case 'data': shape = `<polygon points="${x + 16},${y} ${x + w},${y} ${x + w - 16},${y + h} ${x},${y + h}" ${common}/>`; break;
-    case 'stored_data': shape = `<path d="M ${x + h / 2},${y} H ${x + w - 14} Q ${x + w},${y + h / 2} ${x + w - 14},${y + h} H ${x + h / 2} A ${h / 2},${h / 2} 0 0 1 ${x + h / 2},${y}" ${common}/>`; break;
+    case 'stored_data': shape = `<path d="M ${x + 14},${y} H ${x + w} Q ${x + w - 28},${y + h / 2} ${x + w},${y + h} H ${x + 14} Q ${x - 14},${y + h / 2} ${x + 14},${y} Z" ${common}/>`; break;
     case 'internal_storage': shape = `${rect()}<path d="M ${x + 20},${y} V ${y + h} M ${x},${y + 16} H ${x + w}" fill="none" stroke="${style.stroke}" stroke-width="${style.strokeWidth ?? 1.75}"/>`; break;
     case 'sequential_storage': shape = `<circle cx="${x + w / 2}" cy="${y + h / 2}" r="34" ${common}/><path d="M ${x + w / 2},${y + h / 2 + 34} H ${x + w}" fill="none" stroke="${style.stroke}" stroke-width="${style.strokeWidth ?? 1.75}"/>`; break;
-    case 'direct_storage': shape = `<path d="M ${x},${y} H ${x + w - 12} A 12,${h / 2} 0 0 1 ${x + w - 12},${y + h} H ${x} Z" ${common}/><path d="M ${x + w - 12},${y} A 12,${h / 2} 0 0 0 ${x + w - 12},${y + h}" fill="none" stroke="${style.stroke}"/>`; break;
+    case 'direct_storage': shape = `<path d="M ${x + 12},${y} H ${x + w - 12} A 12,${h / 2} 0 0 1 ${x + w - 12},${y + h} H ${x + 12} A 12,${h / 2} 0 0 1 ${x + 12},${y} Z" ${common}/><path d="M ${x + w - 12},${y} A 12,${h / 2} 0 0 0 ${x + w - 12},${y + h}" fill="none" stroke="${style.stroke}"/>`; break;
     case 'document': shape = `<path d="M ${x},${y} H ${x + w} V ${y + h - 8} Q ${x + w * .75},${y + h + 4} ${x + w / 2},${y + h - 4} Q ${x + w * .25},${y + h - 12} ${x},${y + h - 4} Z" ${common}/>`; break;
     case 'manual_input': shape = `<polygon points="${x},${y + 16} ${x + w},${y} ${x + w},${y + h} ${x},${y + h}" ${common}/>`; break;
     case 'card': shape = `<polygon points="${x},${y + 18} ${x + 18},${y} ${x + w},${y} ${x + w},${y + h} ${x},${y + h}" ${common}/>`; break;
     case 'punched_tape': shape = `<path d="M ${x},${y + 6} Q ${x + w / 4},${y - 6} ${x + w / 2},${y + 6} T ${x + w},${y + 6} V ${y + h - 6} Q ${x + w * .75},${y + h + 6} ${x + w / 2},${y + h - 6} T ${x},${y + h - 6} Z" ${common}/>`; break;
-    case 'display': shape = `<path d="M ${x + 20},${y} H ${x + w - 20} Q ${x + w},${y + h / 2} ${x + w - 20},${y + h} H ${x + 20} L ${x},${y + h / 2} Z" ${common}/>`; break;
+    case 'display': shape = `<path d="M ${x + 20},${y} H ${x + w - 20} Q ${x + w + 20},${y + h / 2} ${x + w - 20},${y + h} H ${x + 20} Q ${x},${y + h * .75} ${x},${y + h / 2} Q ${x},${y + h * .25} ${x + 20},${y} Z" ${common}/>`; break;
     case 'predefined_process': shape = `${rect()}<path d="M ${x + 14},${y} V ${y + h} M ${x + w - 14},${y} V ${y + h}" fill="none" stroke="${style.stroke}"/>`; break;
     case 'manual_operation': shape = `<polygon points="${x},${y} ${x + w},${y} ${x + w - 14},${y + h} ${x + 14},${y + h}" ${common}/>`; break;
     case 'preparation': shape = `<polygon points="${x + 18},${y} ${x + w - 18},${y} ${x + w},${y + h / 2} ${x + w - 18},${y + h} ${x + 18},${y + h} ${x},${y + h / 2}" ${common}/>`; break;
@@ -88,10 +138,10 @@ export function renderSymbolShape(symbol: IsoSymbolKey, x: number, y: number, w:
     case 'control_transfer': shape = `<polygon points="${x},${y} ${x},${y + h} ${x + w},${y + h / 2}" fill="none" stroke="${style.stroke}" stroke-width="${style.strokeWidth ?? 1.75}"/>`; break;
     case 'communication_link': shape = `<path d="M ${x},${y + h / 2} H ${fmt(x + w * 0.4)} L ${fmt(x + w * 0.44)},${fmt(y + h * 0.3)} L ${fmt(x + w * 0.48)},${fmt(y + h * 0.7)} L ${fmt(x + w * 0.52)},${fmt(y + h * 0.3)} L ${fmt(x + w * 0.56)},${fmt(y + h * 0.7)} L ${fmt(x + w * 0.6)},${y + h / 2} H ${x + w}" fill="none" stroke="${style.stroke}" stroke-width="${style.strokeWidth ?? 1.75}"/>`; break;
     case 'line': case 'dashed': shape = `<path d="M ${x},${y + h / 2} H ${x + w}" fill="none" stroke="${style.stroke}" stroke-width="${style.strokeWidth ?? 1.75}"${symbol === 'dashed' ? ' stroke-dasharray="6,4"' : ''}/>`; break;
-    case 'process': default: shape = rect(4); break;
+    case 'process': default: shape = rect(); break;
   }
   if (!label) return shape;
-  const safeWidth = (symbol === 'decision' || symbol === 'preparation') ? w * 0.52 : ['manual_operation', 'data', 'display', 'manual_input'].includes(symbol) ? w * 0.72 : w * 0.82;
+  const safeWidth = symbolLabelWidth(symbol,w);
   const fontSize = 12;
   const lines = wrapLabelLines(label, safeWidth, fontSize);
   const lineHeight = Math.min(fontSize * 1.2, (h * 0.72) / Math.max(1, lines.length));

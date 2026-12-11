@@ -23,6 +23,11 @@ const colorful: Record<string, Palette> = {
 };
 
 export function resolveTheme(theme: ThemeName, custom?: CustomTheme): ResolvedTheme {
+  for (const [name, value] of Object.entries(custom ?? {})) {
+    if (['accent', 'stroke', 'text', 'background'].includes(name) && value !== undefined && !/^#(?:[\da-f]{3}|[\da-f]{6})$/i.test(value)) {
+      throw new Error(`Custom theme ${name} must be a 3- or 6-digit hex color.`);
+    }
+  }
   const mono = theme === 'iso-monochrome';
   const palette = mono ? { default: { fill: '#FFFFFF', stroke: '#000000' }, terminator: { fill: '#FFFFFF', stroke: '#000000' } } : theme === 'colorful' ? colorful : corporate;
   const nodeStyles = Object.fromEntries(symbolKeys.map((key) => {

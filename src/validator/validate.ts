@@ -1,5 +1,6 @@
 import type { ChartType, FlowchartEdge, FlowchartNode, FlowchartSpec } from '../schema/flowchart.js';
 import { isSymbolAllowed } from '../iso/matrix.js';
+import { getDefaultSize, symbolLabelWidth, wrapLabelLines } from '../iso/geometry.js';
 
 export interface ValidationIssue {
   code: string;
@@ -48,11 +49,29 @@ export function validateAndNormalizeSpec(
   for (const node of normalizedSpec.nodes) {
     if (ids.has(node.id)) add({ code: 'DUPLICATE_NODE_ID', severity: 'error', message: `Duplicate node id "${node.id}".`, target_id: node.id });
     ids.add(node.id);
+    if(node.repetitive||node.overlay_labels?.length)add({code:'UNSUPPORTED_REPETITIVE_REPRESENTATION',severity:'error',clause:'10.3.2',message:'Repetitive stacked symbols and copy labels are not supported yet. Use explicit document nodes and labels instead.',target_id:node.id});
+    if(node.label&&!['parallel_mode','line','dashed','communication_link','control_transfer','ellipsis'].includes(node.symbol)){
+      const size=getDefaultSize(node.symbol,normalizedSpec.direction),width=node.width??size.width,height=node.height??size.height;
+      if(wrapLabelLines(node.label,symbolLabelWidth(node.symbol,width),12).length*12>height*.72){
+        add({code:'LABEL_EXCEEDS_SYMBOL',severity:'error',message:'Label would become unreadable inside the symbol. Shorten it or explicitly enlarge the node.',target_id:node.id});
+      }
+    }
   }
   const edges = normalizedSpec.edges;
+  for(const annotation of normalizedSpec.annotations??[]){
+    if(wrapLabelLines(annotation.text,148,11).length>2)add({code:'ANNOTATION_EXCEEDS_BOX',severity:'error',message:'Annotation is too long for its box. Shorten it or split it into separate notes.',target_id:annotation.id});
+  }
+  const edgeIds = new Set<string>();
   for (const edge of edges) {
+    if (edgeIds.has(edge.id!)) add({ code: 'DUPLICATE_EDGE_ID', severity: 'error', message: `Duplicate edge id "${edge.id}".`, target_id: edge.id });
+    edgeIds.add(edge.id!);
     if (!ids.has(edge.source)) add({ code: 'DANGLING_EDGE_SOURCE', severity: 'error', message: `Edge source "${edge.source}" does not exist.`, target_id: edge.id });
     if (!ids.has(edge.target)) add({ code: 'DANGLING_EDGE_TARGET', severity: 'error', message: `Edge target "${edge.target}" does not exist.`, target_id: edge.id });
+  }
+  const laneIds = new Set<string>();
+  for (const lane of normalizedSpec.swimlanes ?? []) {
+    if (laneIds.has(lane.id)) add({ code: 'DUPLICATE_SWIMLANE_ID', severity: 'error', message: `Duplicate swimlane id "${lane.id}".`, target_id: lane.id });
+    laneIds.add(lane.id);
   }
   const nodesById = new Map(normalizedSpec.nodes.map((node) => [node.id, node]));
   for (const lane of normalizedSpec.nodes) {
@@ -77,18 +96,21 @@ export function validateAndNormalizeSpec(
     normalizedSpec.edges = normalizedSpec.edges.filter((edge) => edge.source !== annotation.id && edge.target !== annotation.id);
     ids.delete(annotation.id);
   }
+  const annotationIds = new Set<string>();
   for (const annotation of normalizedSpec.annotations ?? []) {
+    if (ids.has(annotation.id) || annotationIds.has(annotation.id)) add({ code: 'DUPLICATE_ANNOTATION_ID', severity: 'error', clause: '9.4.3', message: `Duplicate annotation id "${annotation.id}".`, target_id: annotation.id });
+    annotationIds.add(annotation.id);
     for (const target of annotation.target_ids) if (!ids.has(target)) add({ code: 'DANGLING_ANNOTATION_TARGET', severity: 'error', clause: '9.4.3', message: `Annotation target "${target}" does not exist.`, target_id: annotation.id });
   }
 
   const keyFor = (node: FlowchartNode) => normalizedKey(node.identifier) || normalizedKey(node.label);
   for (const start of normalizedSpec.nodes.filter((node) => node.symbol === 'loop_start')) {
     const key = keyFor(start);
-    if (!normalizedSpec.nodes.some((node) => node.symbol === 'loop_end' && keyFor(node) === key)) add({ code: 'UNPAIRED_LOOP_START', severity: 'error', clause: '9.2.2.6', message: 'Loop start has no matching loop end by identifier or label.', target_id: start.id });
+    if (!key || !normalizedSpec.nodes.some((node) => node.symbol === 'loop_end' && keyFor(node) === key)) add({ code: 'UNPAIRED_LOOP_START', severity: 'error', clause: '9.2.2.6', message: 'Loop start has no matching loop end by a non-empty identifier or label.', target_id: start.id });
   }
   for (const end of normalizedSpec.nodes.filter((node) => node.symbol === 'loop_end')) {
     const key = keyFor(end);
-    if (!normalizedSpec.nodes.some((node) => node.symbol === 'loop_start' && keyFor(node) === key)) add({ code: 'UNPAIRED_LOOP_END', severity: 'error', clause: '9.2.2.6', message: 'Loop end has no matching loop start by identifier or label.', target_id: end.id });
+    if (!key || !normalizedSpec.nodes.some((node) => node.symbol === 'loop_start' && keyFor(node) === key)) add({ code: 'UNPAIRED_LOOP_END', severity: 'error', clause: '9.2.2.6', message: 'Loop end has no matching loop start by a non-empty identifier or label.', target_id: end.id });
   }
 
   const connectors = normalizedSpec.nodes.filter((node) => node.symbol === 'connector');

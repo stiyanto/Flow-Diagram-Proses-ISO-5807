@@ -1,0 +1,64 @@
+{
+  "checked_at": "2026-12-11T14:04:56.578Z",
+  "scenario": "Scripted dummy office proposal approval; answers explicitly supplied by test fixture",
+  "transport": "actual MCP stdio",
+  "steps": [
+    {
+      "step": "empty-intake",
+      "missing": [
+        "chart_mode",
+        "page_size",
+        "color_profile"
+      ]
+    },
+    {
+      "step": "partial-answer",
+      "missing": [
+        "page_size",
+        "color_profile"
+      ]
+    },
+    {
+      "step": "complete-intake",
+      "preferences": {
+        "chart_mode": "business",
+        "page_size": "A3-portrait",
+        "color_profile": "A"
+      },
+      "process_questions": [
+        "Apa nama, tujuan, serta batas mulai dan selesai proses?",
+        "Siapa saja pihak/peran dan tugas masing-masing?",
+        "Apa urutan aktivitas, input/output, keputusan beserta hasil cabangnya, dan jalur revisi atau kegagalannya?"
+      ]
+    },
+    {
+      "step": "initial-generation",
+      "geometry_ok": true,
+      "outputs": [
+        "office-initial.svg",
+        "office-initial.html"
+      ]
+    },
+    {
+      "step": "invalid-revision-rejected",
+      "output_unchanged": true,
+      "error_codes": [
+        "DANGLING_EDGE_TARGET"
+      ]
+    },
+    {
+      "step": "corrected-revision",
+      "geometry_ok": true,
+      "preferences_preserved": true,
+      "initial_preserved": true,
+      "outputs": [
+        "office-revised.svg",
+        "office-revised.html"
+      ],
+      "paper": "A3-portrait"
+    }
+  ],
+  "passed": true,
+  "external_ui_tested": false,
+  "figma_import_tested": false
+}

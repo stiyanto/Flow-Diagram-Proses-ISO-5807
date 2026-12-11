@@ -1,0 +1,101 @@
+{
+  "title": "CRM | Sequence - Pengajuan Proposal",
+  "scope": "Pengajuan sampai job email tersimpan; pengiriman email tidak digambar.",
+  "preconditions": [
+    "RAB final dan proposal mutakhir; skenario pengajuan berhasil.",
+    "Adapter antrean adalah bagian Laravel dan memakai database queue."
+  ],
+  "participants": [
+    {
+      "id": "staff",
+      "name": "Tim internal",
+      "kind": "actor"
+    },
+    {
+      "id": "app",
+      "name": "CRM Web",
+      "kind": "component",
+      "technology": "Livewire / Service PHP"
+    },
+    {
+      "id": "policy",
+      "name": "Otorisasi Proposal",
+      "kind": "component",
+      "technology": "Laravel Policy"
+    },
+    {
+      "id": "db",
+      "name": "Database CRM",
+      "kind": "datastore",
+      "technology": "MySQL / MariaDB"
+    },
+    {
+      "id": "queue",
+      "name": "Adapter Antrean",
+      "kind": "component",
+      "technology": "Laravel Mail / database queue"
+    }
+  ],
+  "messages": [
+    {
+      "id": "submit",
+      "source": "staff",
+      "target": "app",
+      "kind": "call",
+      "label": "Ajukan proposal"
+    },
+    {
+      "id": "check",
+      "source": "app",
+      "target": "policy",
+      "kind": "call",
+      "label": "Periksa izin pengajuan"
+    },
+    {
+      "id": "allowed",
+      "source": "policy",
+      "target": "app",
+      "kind": "return",
+      "reply_to": "check",
+      "label": "Izin valid"
+    },
+    {
+      "id": "save",
+      "source": "app",
+      "target": "db",
+      "kind": "call",
+      "label": "Transaksi: proposal + slot persetujuan"
+    },
+    {
+      "id": "committed",
+      "source": "db",
+      "target": "app",
+      "kind": "return",
+      "reply_to": "save",
+      "label": "Commit berhasil"
+    },
+    {
+      "id": "enqueue",
+      "source": "app",
+      "target": "queue",
+      "kind": "call",
+      "label": "Jadwalkan notifikasi setelah commit"
+    },
+    {
+      "id": "queued",
+      "source": "queue",
+      "target": "app",
+      "kind": "return",
+      "reply_to": "enqueue",
+      "label": "Job tersimpan; email belum dikirim"
+    },
+    {
+      "id": "result",
+      "source": "app",
+      "target": "staff",
+      "kind": "return",
+      "reply_to": "submit",
+      "label": "Pengajuan tercatat; email dijadwalkan"
+    }
+  ]
+}

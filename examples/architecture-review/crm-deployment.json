@@ -1,0 +1,126 @@
+{
+  "title": "CRM | Deployment - Production (rancangan)",
+  "level": "deployment",
+  "environment": "Production (rancangan)",
+  "direction": "DOWN",
+  "deployment_nodes": [
+    {
+      "id": "client",
+      "name": "Perangkat pengguna",
+      "technology": "Browser client",
+      "external": true
+    },
+    {
+      "id": "hosting",
+      "name": "Akun hosting CRM",
+      "technology": "Shared hosting cPanel"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "browser",
+      "kind": "infrastructure",
+      "name": "Browser pengguna",
+      "technology": "Web browser",
+      "description": "Akses halaman CRM",
+      "external": true,
+      "deployed_on": "client"
+    },
+    {
+      "id": "web",
+      "kind": "instance",
+      "name": "CRM Web",
+      "technology": "Laravel / PHP >= 8.4",
+      "description": "Document root ke public/",
+      "instance_of": "web",
+      "deployed_on": "hosting"
+    },
+    {
+      "id": "db",
+      "kind": "datastore",
+      "name": "Database CRM",
+      "technology": "MySQL / MariaDB",
+      "description": "Data bisnis, jobs, session",
+      "instance_of": "db",
+      "deployed_on": "hosting"
+    },
+    {
+      "id": "files",
+      "kind": "datastore",
+      "name": "Dokumen privat",
+      "technology": "Filesystem hosting",
+      "description": "storage/app/private; route berizin",
+      "instance_of": "files",
+      "deployed_on": "hosting"
+    },
+    {
+      "id": "worker",
+      "kind": "instance",
+      "name": "Pelaksana antrean",
+      "technology": "PHP CLI / Artisan",
+      "description": "queue:work; batas 50 detik",
+      "instance_of": "worker",
+      "deployed_on": "hosting"
+    },
+    {
+      "id": "cron",
+      "kind": "infrastructure",
+      "name": "Penjadwal hosting",
+      "technology": "Cron",
+      "description": "Picu antrean setiap menit",
+      "deployed_on": "hosting"
+    },
+    {
+      "id": "smtp",
+      "kind": "system",
+      "name": "Layanan email",
+      "technology": "SMTP",
+      "description": "Lokasi provider tidak dirinci",
+      "external": true
+    }
+  ],
+  "relationships": [
+    {
+      "id": "https",
+      "source": "browser",
+      "target": "web",
+      "label": "Akses CRM",
+      "technology": "HTTPS"
+    },
+    {
+      "id": "query",
+      "source": "web",
+      "target": "db",
+      "label": "Baca/tulis",
+      "technology": "SQL"
+    },
+    {
+      "id": "fileio",
+      "source": "web",
+      "target": "files",
+      "label": "Baca/tulis berkas",
+      "technology": "File I/O"
+    },
+    {
+      "id": "trigger",
+      "source": "cron",
+      "target": "worker",
+      "label": "Jalankan worker",
+      "technology": "CLI"
+    },
+    {
+      "id": "jobs",
+      "source": "worker",
+      "target": "db",
+      "label": "Ambil/update jobs",
+      "technology": "SQL"
+    },
+    {
+      "id": "mail",
+      "source": "worker",
+      "target": "smtp",
+      "label": "Kirim email",
+      "technology": "SMTP"
+    }
+  ]
+}
