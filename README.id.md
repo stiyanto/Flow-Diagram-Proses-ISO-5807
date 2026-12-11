@@ -16,7 +16,7 @@ Contoh CRM memakai rancangan yang masih dikembangkan dan sudah diizinkan pemilik
 
 ## Pasang di Windows
 
-Siapkan Node.js 24 atau lebih baru, npm, dan aplikasi AI yang mendukung MCP melalui stdio. Stdio adalah cara aplikasi berkomunikasi langsung dengan proses program. Instalasi dan pendaftaran otomatis sudah diuji di Windows.
+Siapkan Node.js 22 atau lebih baru, npm, dan aplikasi AI yang mendukung MCP melalui stdio. Stdio adalah cara aplikasi berkomunikasi langsung dengan proses program. Instalasi dan pendaftaran otomatis sudah diuji di Windows.
 
 Paket yang diunduh berisi source code. Kamu perlu memasang komponen yang dibutuhkan dan menjalankan build agar program siap dipakai. Buka terminal di folder tempat kamu menyimpan proyek, lalu jalankan:
 

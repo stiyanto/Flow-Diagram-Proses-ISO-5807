@@ -16,7 +16,7 @@ The CRM examples use a design that is still in development, with the owner's per
 
 ## Install on Windows
 
-You need Node.js 24 or newer, npm, and an AI application that supports MCP servers over stdio. Installation and automatic registration have been tested on Windows. The download is source code, so you need to install its dependencies and build it first.
+You need Node.js 22 or newer, npm, and an AI application that supports MCP servers over stdio. Installation and automatic registration have been tested on Windows. The download is source code, so you need to install its dependencies and build it first.
 
 Open a terminal in the folder where you keep projects, then run:
 

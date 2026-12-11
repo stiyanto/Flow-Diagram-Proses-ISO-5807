@@ -4,7 +4,7 @@
 
 | Kendala | Yang perlu dilakukan |
 | :--- | :--- |
-| MCP belum muncul di aplikasi | Pastikan Node 24+, jalankan `npm ci --ignore-scripts`, `npm run build`, lalu `npm run register -- --check`. Tutup dan buka kembali aplikasi MCP. |
+| MCP belum muncul di aplikasi | Pastikan Node 22+, jalankan `npm ci --ignore-scripts`, `npm run build`, lalu `npm run register -- --check`. Tutup dan buka kembali aplikasi MCP. |
 | Tool ERD belum terlihat | Mulai ulang proses atau aplikasi MCP agar daftar alat dimuat lagi. Pastikan konfigurasi menunjuk ke folder yang baru kamu build. |
 | Server terlihat diam | `node dist/index.js` memang menunggu pesan MCP JSON-RPC melalui stdio dan tidak membuka situs web. Coba `npm run verify:workflow` untuk memeriksa sambungannya. |
 | Folder proyek dipindahkan | Jalankan build dan pendaftaran dari lokasi baru yang tetap, lalu mulai ulang aplikasi. |

@@ -5,6 +5,7 @@
 - Proyek dan paket berganti nama menjadi `office-diagram`; registrasi MCP menghapus entri lama `iso-flowchart` yang menunjuk checkout ini dan mempertahankan entri program lain.
 - README menyatakan posisi notasi: flowchart ISO 5807, arsitektur C4, sequence UML dasar, ERD Crow's Foot.
 - CI menguji Windows dan Ubuntu pada Node 22 dan 24; langkah browser dan rilis tetap Windows.
+- Node 22 didukung; `engines` diturunkan ke `>=22` setelah matrix CI hijau.
 - Metadata npm disiapkan (`bin`, `files`, `repository`, `prepublishOnly`); paket belum diterbitkan ke npm.
 - Panduan kontribusi, kebijakan keamanan, template issue/PR, dan NOTICE ditambahkan.
 - Catatan rencana/spec AI dipindahkan dari source publik.

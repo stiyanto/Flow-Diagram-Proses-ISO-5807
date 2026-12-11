@@ -10,7 +10,7 @@ Thanks for helping improve office-diagram.
 
 ## Local checks
 
-Node.js 24 or newer is required.
+Node.js 22 or newer is required.
 
 ```powershell
 npm ci --ignore-scripts
