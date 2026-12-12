@@ -2,6 +2,8 @@
 
 [English](README.md) | [Bahasa Indonesia](README.id.md)
 
+<p align="center"><img src="docs/gallery/iso-5807-logo.jpeg" alt="ISO 5807 flow diagram" width="320"></p>
+
 Create flowcharts, system architecture diagrams, sequence diagrams, and ERDs through your AI assistant. This local MCP server arranges the diagram, checks the connections, and saves SVG files you can edit in Figma or HTML files you can print.
 
 Flowcharts use ISO 5807 symbols. Architecture diagrams use the C4 model, sequence diagrams use basic UML notation, and ERDs use Crow's Foot notation.

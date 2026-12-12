@@ -2,6 +2,8 @@
 
 [English](README.md) | [Bahasa Indonesia](README.id.md)
 
+<p align="center"><img src="docs/gallery/iso-5807-logo.jpeg" alt="Diagram alur ISO 5807" width="320"></p>
+
 Buat flowchart, diagram arsitektur sistem, diagram urutan komunikasi, dan ERD melalui asisten AI. Program ini menyusun bentuk dan garis, memeriksa sambungannya, lalu menyimpan hasil sebagai SVG yang bisa diedit di Figma atau HTML yang bisa dicetak.
 
 Flowchart memakai simbol ISO 5807. Diagram arsitektur memakai model C4, diagram urutan memakai notasi dasar UML, dan ERD memakai notasi Crow's Foot.
