@@ -5,6 +5,7 @@
 - `npm test` membangun `dist/` lebih dulu sehingga tes berjalan di checkout bersih.
 - Verifikator geometri memakai ambang clearance 8 px yang sama dengan router; ditambah tes regresi untuk celah 7,6 px.
 - Catatan rilis 0.2.1 diperjelas: tidak ada perubahan skema; routing dapat bergeser pada diagram padat.
+- Metadata publikasi npm dihapus; paket ditandai `private` dan distribusi tetap melalui source ZIP.
 
 ## 0.2.1
 
