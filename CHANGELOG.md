@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.1
+
+- `--version` mencetak versi paket lalu keluar; versi server dibaca dari `package.json` agar tidak ada dua sumber.
+- `@types/node` dipin ke `^22` sesuai runtime minimum; Dependabot mengabaikan update major.
+- Routing menjaga jarak minimal 8 px antara segmen edge dan tepi kotak non-port; verifikator geometri memeriksa jarak ini.
+- README menjelaskan bahwa ukuran kertas memengaruhi HTML cetak, bukan kanvas SVG.
+- Tautan rilis di README memakai `/releases/latest` agar tidak basi.
+
 ## 0.2.0
 
 - Proyek dan paket berganti nama menjadi `office-diagram`; registrasi MCP menghapus entri lama `iso-flowchart` yang menunjuk checkout ini dan mempertahankan entri program lain.

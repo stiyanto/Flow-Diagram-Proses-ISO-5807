@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { readFileSync } from 'node:fs';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { z } from 'zod';
@@ -18,7 +19,9 @@ import { registerArchitectureTool } from './architecture/tool.js';
 import { registerSequenceTool } from './sequence/tool.js';
 import { registerErdTool } from './erd/tool.js';
 
-const server=new McpServer({name:'office-diagram',version:'0.2.0'},{instructions:FLOWCHART_INSTRUCTIONS});
+const pkg=JSON.parse(readFileSync(new URL('../package.json',import.meta.url),'utf8')) as {version:string};
+if(process.argv.includes('--version')){process.stdout.write(`${pkg.version}\n`);process.exit(0);}
+const server=new McpServer({name:'office-diagram',version:pkg.version},{instructions:FLOWCHART_INSTRUCTIONS});
 registerArchitectureTool(server);
 registerSequenceTool(server);
 registerErdTool(server);

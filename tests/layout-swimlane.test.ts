@@ -3,6 +3,9 @@ import { FlowchartSpecSchema } from '../src/schema/flowchart.js';
 import { layoutSwimlaneGrid } from '../src/layout/swimlane-grid.js';
 import { routeSwimlaneEdges } from '../src/layout/channel-router.js';
 import { verifyLayoutGeometry } from '../src/layout/verify-geometry.js';
+import { layoutFlowchart } from '../src/layout/index.js';
+import { getFlowchartTemplate } from '../src/templates/presets.js';
+import { validateAndNormalizeSpec } from '../src/validator/validate.js';
 
 describe('Engine A swimlane layout', () => {
   it('routes horizontal two lane flows with orthogonal, port-snapped edges', async () => {
@@ -132,5 +135,22 @@ describe('Engine A swimlane layout', () => {
     const obstacle = { ...layout.nodes[0]!, id: 'obstacle', x: layout.nodes[0]!.x + 30, y: layout.nodes[0]!.y - 24, width: 70, height: 48 };
     const corrupted = { ...layout, nodes: [...layout.nodes, obstacle], edges: [{ ...layout.edges[0]!, points: [layout.edges[0]!.points[0]!, { x: obstacle.x + 10, y: layout.edges[0]!.points[0]!.y }, { x: obstacle.x + 10, y: obstacle.y + 10 }, ...layout.edges[0]!.points.slice(1)] }, ...layout.edges.slice(1)] };
     expect(verifyLayoutGeometry(corrupted).ok).toBe(false);
+  });
+
+  it('keeps routes at least 8px from non-port box edges on the ISO 9001 SOP template', async () => {
+    const validation = validateAndNormalizeSpec(getFlowchartTemplate('iso9001_sop_swimlane'), {});
+    const layout = await layoutFlowchart(validation.normalizedSpec);
+    const clearance = (a: { x: number; y: number }, b: { x: number; y: number }, r: { x: number; y: number; width: number; height: number }) => {
+      const dx = Math.max(r.x - Math.max(a.x, b.x), Math.min(a.x, b.x) - (r.x + r.width), 0);
+      const dy = Math.max(r.y - Math.max(a.y, b.y), Math.min(a.y, b.y) - (r.y + r.height), 0);
+      return Math.hypot(dx, dy);
+    };
+    let min = Infinity;
+    for (const edge of layout.edges) for (const node of layout.nodes) for (let i = 1; i < edge.points.length; i++) {
+      if (node.id === edge.source && i === 1 || node.id === edge.target && i === edge.points.length - 1) continue;
+      min = Math.min(min, clearance(edge.points[i - 1]!, edge.points[i]!, node));
+    }
+    expect(min).toBeGreaterThanOrEqual(8);
+    expect(verifyLayoutGeometry(layout).ok).toBe(true);
   });
 

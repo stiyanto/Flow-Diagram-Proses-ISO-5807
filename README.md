@@ -103,6 +103,8 @@ Portrait is the tall layout. Landscape is the wide layout. Start with A4 for a s
 
 Use `A4-portrait`, `A4-landscape`, `A3-portrait`, `A3-landscape`, `F4-portrait`, `F4-landscape`, or `auto`. F4 uses the dimensions shown here. Automatic sizing chooses an orientation from the diagram's dimensions, then A4 or A3 based on scale. ERD defaults to A3 landscape.
 
+Paper size and orientation affect the printable HTML sheet and its scale; the SVG keeps the layout's own canvas dimensions and orientation.
+
 The print margin is 8 mm. HTML fits the diagram onto one sheet. If you receive a `density_warning`, choose a larger sheet or split the diagram. Tall flows often suit portrait; many columns, participants or tables often suit landscape. Changing paper size does not fix intersecting connections.
 
 ## Explore the examples
@@ -188,7 +190,7 @@ Run `npm run verify:workflow` before `npm run verify:gallery` to check the offic
 
 The owner's [manual acceptance report](docs/reviews/manual-acceptance.json) records successful SVG import into Figma. The [release preparation report](docs/reviews/release-readiness.md) and [final review](docs/reviews/final-package-review.md) describe the checks and their scope.
 
-Version v0.2.0 is available on [GitHub Releases](https://github.com/stiyanto/office-diagram/releases/tag/v0.2.0). Read the [changelog](CHANGELOG.md) and [release notes](docs/releases/v0.2.0.md). To build a local source ZIP with checksums and an internal manifest, run `npm run release:prepare` on Windows PowerShell. The ZIP needs dependency installation and a build on the receiving machine. Run `npm run verify:release` to check its checksum and run installation/tests from that ZIP. These commands do not publish a release.
+The latest release is available on [GitHub Releases](https://github.com/stiyanto/office-diagram/releases/latest). Read the [changelog](CHANGELOG.md) and the release notes there. To build a local source ZIP with checksums and an internal manifest, run `npm run release:prepare` on Windows PowerShell. The ZIP needs dependency installation and a build on the receiving machine. Run `npm run verify:release` to check its checksum and run installation/tests from that ZIP. These commands do not publish a release.
 
 ## License and contributions
 
