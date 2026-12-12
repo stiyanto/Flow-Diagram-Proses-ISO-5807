@@ -1,10 +1,43 @@
 {
-  "name": "iso-flowchart-mcp",
-  "version": "0.1.1",
+  "name": "office-diagram",
+  "version": "0.2.0",
+  "description": "MCP server for ISO 5807 flowcharts, C4 architecture, UML sequence and Crow's Foot ERD diagrams exported as editable SVG and printable HTML.",
   "license": "Apache-2.0",
-  "private": true,
   "type": "module",
   "main": "dist/index.js",
+  "bin": {
+    "office-diagram": "dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "README.id.md",
+    "LICENSE",
+    "NOTICE",
+    "CONTRIBUTING.md",
+    "SECURITY.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/stiyanto/office-diagram.git"
+  },
+  "bugs": {
+    "url": "https://github.com/stiyanto/office-diagram/issues"
+  },
+  "homepage": "https://github.com/stiyanto/office-diagram#readme",
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "flowchart",
+    "iso-5807",
+    "swimlane",
+    "erd",
+    "c4-model",
+    "sequence-diagram",
+    "svg",
+    "typescript"
+  ],
+  "author": "stiyanto",
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "test": "vitest run",
@@ -15,7 +48,8 @@
     "verify:artifacts": "node scripts/verify-artifacts.mjs",
     "verify:workflow": "node scripts/verify-workflow.mjs",
     "release:prepare": "node scripts/prepare-release.mjs",
-    "verify:release": "node scripts/verify-release.mjs"
+    "verify:release": "node scripts/verify-release.mjs",
+    "prepublishOnly": "npm run build && npm test"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
@@ -28,6 +62,6 @@
     "vitest": "^5.1.2"
   },
   "engines": {
-    "node": ">=24"
+    "node": ">=22"
   }
 }

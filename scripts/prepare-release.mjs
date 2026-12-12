@@ -10,7 +10,7 @@ if(!/^\d+\.\d+\.\d+$/.test(pkg.version))throw new Error('Expected a stable numer
 const lock=JSON.parse(await readFile(path.join(root,'package-lock.json'),'utf8'));
 if(lock.version!==pkg.version||lock.packages[''].version!==pkg.version||pkg.license!=='Apache-2.0')throw new Error('Release version/license metadata mismatch.');
 if(process.platform!=='win32')throw new Error('Source ZIP preparation currently uses Windows PowerShell.');
-const name=`Flow-Diagram-Proses-ISO-5807-${pkg.version}`,out=path.join(root,'release');
+const name=`office-diagram-${pkg.version}`,out=path.join(root,'release');
 const temporary=await mkdtemp(path.join(tmpdir(),'iso-release-'));
 const stage=path.join(temporary,name),zip=path.join(out,`${name}.zip`);
 const forbidden=/(?:^|\/)(?:AGENTS\.md|CLAUDE\.md|\.env(?:\..*)?|node_modules|dist|\.git)(?:\/|$)|\.(?:pdf|skill|log|bak)$/i;
@@ -20,7 +20,7 @@ async function collect(relative){
  if(stat.isSymbolicLink())throw new Error(`Symlink not allowed in release: ${relative}`);
  if(stat.isDirectory()){for(const entry of await readdir(absolute))await collect(`${relative}/${entry}`);return;}
  if(forbidden.test(relative))throw new Error(`Private/reference artifact in source release: ${relative}`);
- if(!['LICENSE','.gitignore'].includes(relative)&&! /\.(?:ts|mjs|md|json|html|svg|png|yml|yaml)$/.test(relative))throw new Error(`Unexpected source release file type: ${relative}`);
+ if(!['LICENSE','NOTICE','.gitignore'].includes(relative)&&! /\.(?:ts|mjs|md|json|html|svg|png|yml|yaml)$/.test(relative))throw new Error(`Unexpected source release file type: ${relative}`);
  if(!stat.isFile())throw new Error(`Non-file release entry: ${relative}`);
  files.push(relative);
 }
@@ -29,7 +29,7 @@ function powershell(script,env){return new Promise((resolve,reject)=>{
  child.stdout.on('data',d=>log+=d);child.stderr.on('data',d=>log+=d);child.on('error',reject);child.on('exit',code=>code===0?resolve(log):reject(new Error(log)));
 });}
 try{
- for(const file of ['README.md','README.id.md','LICENSE','CHANGELOG.md','package.json','package-lock.json','tsconfig.json','.gitignore'])await collect(file);
+ for(const file of ['README.md','README.id.md','LICENSE','NOTICE','CONTRIBUTING.md','SECURITY.md','CHANGELOG.md','package.json','package-lock.json','tsconfig.json','.gitignore'])await collect(file);
  for(const folder of ['src','scripts','tests','examples','docs','.github'])await collect(folder);
  files.sort();await mkdir(stage,{recursive:true});const entries=[];
  for(const file of files){

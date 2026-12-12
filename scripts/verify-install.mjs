@@ -10,7 +10,7 @@ const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const sourceRoot=process.env.ISO_INSTALL_SOURCE_ROOT?path.resolve(process.env.ISO_INSTALL_SOURCE_ROOT):root;
 const npmCli=process.env.npm_execpath;
 if(!npmCli)throw new Error('Run with npm run verify:install.');
-const clean=await mkdtemp(path.join(tmpdir(),'iso-flowchart-install-'));
+const clean=await mkdtemp(path.join(tmpdir(),'office-diagram-install-'));
 const commands=[];
 async function npm(args){
  process.stdout.write(`Isolated check: npm ${args.join(' ')}\n`);
@@ -56,6 +56,6 @@ try{
  process.stdout.write('Fresh installation, build, audit, stdio generation and isolated registration: PASS\n');
 }finally{
  if(client)await client.close();
- if(path.dirname(path.resolve(clean))!==path.resolve(tmpdir())||!path.basename(clean).startsWith('iso-flowchart-install-'))throw new Error('Refusing cleanup outside the owned verification directory.');
+ if(path.dirname(path.resolve(clean))!==path.resolve(tmpdir())||!path.basename(clean).startsWith('office-diagram-install-'))throw new Error('Refusing cleanup outside the owned verification directory.');
  await rm(clean,{recursive:true,force:true});
 }

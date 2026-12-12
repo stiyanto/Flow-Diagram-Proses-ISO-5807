@@ -1,9 +1,19 @@
 # Changelog
 
+## 0.2.0
+
+- Proyek dan paket berganti nama menjadi `office-diagram`; registrasi MCP menghapus entri lama `iso-flowchart` yang menunjuk checkout ini dan mempertahankan entri program lain.
+- README menyatakan posisi notasi: flowchart ISO 5807, arsitektur C4, sequence UML dasar, ERD Crow's Foot.
+- CI menguji Windows dan Ubuntu pada Node 22 dan 24; langkah browser dan rilis tetap Windows.
+- Node 22 didukung; `engines` diturunkan ke `>=22` setelah matrix CI hijau.
+- Metadata npm disiapkan (`bin`, `files`, `repository`, `prepublishOnly`); paket belum diterbitkan ke npm.
+- Panduan kontribusi, kebijakan keamanan, template issue/PR, dan NOTICE ditambahkan.
+- Catatan rencana/spec AI dipindahkan dari source publik.
+
 ## 0.1.1
 
 - Impor SVG ke Figma dikonfirmasi lulus oleh pengguna; penerimaan manual dicatat terpisah dari pengujian otomatis.
-- Review independen runtime/keamanan dan ketepatan rendering sebelum paket baru.
+- Pemeriksaan terpisah runtime/keamanan dan ketepatan rendering sebelum paket baru.
 - Ekspor SVG/HTML memeriksa semua target, staging/backup dan rollback agar kegagalan tidak menimpa hasil lama sepihak.
 - Wrapping teks memakai grapheme Unicode agar emoji, combining mark dan ZWJ tidak terpotong.
 - Port node memakai ID persis; ID berawalan sama dengan tanda titik dua tidak salah terhubung.

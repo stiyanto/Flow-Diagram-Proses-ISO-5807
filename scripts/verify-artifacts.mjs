@@ -23,8 +23,7 @@ for(const file of textFiles){
  if(secretPattern.test(source))failures.push({file:relative,check:'secret-pattern'});
  if(personalPath.test(source))failures.push({file:relative,check:'personal-path'});
  if(file.endsWith('.json')){try{JSON.parse(source);jsonFiles++;}catch{failures.push({file:relative,check:'json-parse'});}}
- // Check user-facing Markdown; plans/specs may contain illustrative references.
- if(file.endsWith('.md')&&!relative.startsWith('docs/superpowers/')){
+ if(file.endsWith('.md')){
   for(const match of source.matchAll(/!?\[[^\]]*\]\(([^)]+)\)/g)){
    const target=match[1].replace(/^<|>$/g,'').split('#')[0];
    if(!target||/^[a-z]+:/i.test(target))continue;

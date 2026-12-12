@@ -1,6 +1,7 @@
 {
-  "checked_at": "2026-12-11T14:05:20.793Z",
+  "checked_at": "2026-12-11T23:17:25.479Z",
   "browser": "Headless Chrome",
+  "chrome_startup_ms": 607,
   "cards": 8,
   "long_lane_header": {
     "text_gap_px": 6.299995422363281,

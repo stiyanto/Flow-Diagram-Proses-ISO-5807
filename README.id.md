@@ -1,8 +1,10 @@
-# Flow Diagram Proses: ISO 5807
+# office-diagram
 
 [English](README.md) | [Bahasa Indonesia](README.id.md)
 
 Buat flowchart, diagram arsitektur sistem, diagram urutan komunikasi, dan ERD melalui asisten AI. Program ini menyusun bentuk dan garis, memeriksa sambungannya, lalu menyimpan hasil sebagai SVG yang bisa diedit di Figma atau HTML yang bisa dicetak.
+
+Flowchart memakai simbol ISO 5807. Diagram arsitektur memakai model C4, diagram urutan memakai notasi dasar UML, dan ERD memakai notasi Crow's Foot.
 
 MCP adalah penghubung agar aplikasi AI bisa memakai alat di komputermu. Proyek ini menyediakan alat pembuat diagram. Kamu memakainya melalui Claude Desktop, Claude Code, Gemini CLI, Antigravity, atau aplikasi lain yang mendukung MCP.
 
@@ -14,13 +16,13 @@ Contoh CRM memakai rancangan yang masih dikembangkan dan sudah diizinkan pemilik
 
 ## Pasang di Windows
 
-Siapkan Node.js 24 atau lebih baru, npm, dan aplikasi AI yang mendukung MCP melalui stdio. Stdio adalah cara aplikasi berkomunikasi langsung dengan proses program. Instalasi dan pendaftaran otomatis sudah diuji di Windows.
+Siapkan Node.js 22 atau lebih baru, npm, dan aplikasi AI yang mendukung MCP melalui stdio. Stdio adalah cara aplikasi berkomunikasi langsung dengan proses program. Instalasi dan pendaftaran otomatis sudah diuji di Windows.
 
 Paket yang diunduh berisi source code. Kamu perlu memasang komponen yang dibutuhkan dan menjalankan build agar program siap dipakai. Buka terminal di folder tempat kamu menyimpan proyek, lalu jalankan:
 
 ```powershell
-git clone https://github.com/stiyanto/Flow-Diagram-Proses-ISO-5807.git
-cd Flow-Diagram-Proses-ISO-5807
+git clone https://github.com/stiyanto/office-diagram.git
+cd office-diagram
 npm ci --ignore-scripts
 npm run build
 npm test
@@ -116,9 +118,9 @@ Untuk aplikasi lain yang mendukung stdio, tambahkan pengaturan sesuai format apl
 ```json
 {
   "mcpServers": {
-    "iso-flowchart": {
+    "office-diagram": {
       "command": "C:\\Program Files\\nodejs\\node.exe",
-      "args": ["C:\\path\\to\\Flow-Diagram-Proses-ISO-5807\\dist\\index.js"]
+      "args": ["C:\\path\\to\\office-diagram\\dist\\index.js"]
     }
   }
 }
@@ -182,14 +184,16 @@ npm run verify:install
 
 `verify:artifacts` memeriksa JSON, tautan Markdown lokal, pola secret tertentu dan path profil pengguna Windows pada source/dokumentasi. `verify:install` memerlukan akses ke registry npm. Perintah itu membuat instalasi sementara terpisah, menjalankan build, tes dan audit, menghubungkan MCP melalui stdio, membuat ERD, serta menguji backup/preservasi konfigurasi tanpa mengubah konfigurasi globalmu.
 
-Jalankan `npm run verify:workflow` sebelum `npm run verify:gallery` untuk menguji skenario kantor. [GitHub Actions](docs/ci.md) menjalankan pemeriksaan pada Windows/Node 24. Bukti ada pada [laporan tes](docs/reviews/review-report.md), [instalasi](docs/reviews/install-verification.json), [generasi galeri](docs/reviews/gallery-generation.json), dan [browser](docs/reviews/gallery-verification.json).
+Jalankan `npm run verify:workflow` sebelum `npm run verify:gallery` untuk menguji skenario kantor. [GitHub Actions](docs/ci.md) menjalankan pemeriksaan pada Windows dan Ubuntu dengan Node 22 dan 24; pemeriksaan browser dan rilis hanya di Windows. Bukti ada pada [laporan tes](docs/reviews/review-report.md), [instalasi](docs/reviews/install-verification.json), [generasi galeri](docs/reviews/gallery-generation.json), dan [browser](docs/reviews/gallery-verification.json).
 
 Pemilik repo mengonfirmasi impor SVG ke Figma berjalan mulus dalam [laporan penerimaan manual](docs/reviews/manual-acceptance.json). [Persiapan rilis](docs/reviews/release-readiness.md) dan [review final](docs/reviews/final-package-review.md) menjelaskan pemeriksaan beserta cakupannya.
 
-Versi v0.1.1 tersedia pada [GitHub Releases](https://github.com/stiyanto/Flow-Diagram-Proses-ISO-5807/releases/tag/v0.1.1). Baca [changelog](CHANGELOG.md) dan [catatan rilis](docs/releases/v0.1.1.md). Untuk membuat ZIP source lokal beserta checksum dan daftar file di dalamnya, jalankan `npm run release:prepare` pada Windows PowerShell. Mesin penerima tetap perlu memasang dependency dan melakukan build. Jalankan `npm run verify:release` untuk memeriksa checksum serta menguji instalasi/tes dari isi ZIP. Perintah-perintah tersebut tidak menerbitkan rilis.
+Versi v0.1.1 tersedia pada [GitHub Releases](https://github.com/stiyanto/office-diagram/releases/tag/v0.1.1). Baca [changelog](CHANGELOG.md) dan [catatan rilis](docs/releases/v0.1.1.md). Untuk membuat ZIP source lokal beserta checksum dan daftar file di dalamnya, jalankan `npm run release:prepare` pada Windows PowerShell. Mesin penerima tetap perlu memasang dependency dan melakukan build. Jalankan `npm run verify:release` untuk memeriksa checksum serta menguji instalasi/tes dari isi ZIP. Perintah-perintah tersebut tidak menerbitkan rilis.
 
 ## Lisensi dan cara berkontribusi
 
-Kode proyek memakai [Apache License 2.0](LICENSE). PDF referensi ISO dan paket skill pribadi tidak disertakan dalam source publik serta tidak tercakup lisensi proyek. Panduan AI lokal dan file `.env` juga diabaikan Git.
+Kode proyek memakai [Apache License 2.0](LICENSE). Hak cipta dan atribusi dicatat di [NOTICE](NOTICE). PDF referensi ISO dan paket skill pribadi tidak disertakan dalam source publik serta tidak tercakup lisensi proyek. Panduan AI lokal dan file `.env` juga diabaikan Git.
+
+Baca [CONTRIBUTING.md](CONTRIBUTING.md) untuk persiapan lokal dan pemeriksaan, serta [SECURITY.md](SECURITY.md) untuk melaporkan kerentanan secara privat.
 
 Untuk mengusulkan perubahan, buat fork, yaitu salinan repo di akunmu sendiri. Kerjakan perubahan pada branch, lalu ajukan pull request. Sertakan contoh kecil yang menunjukkan masalah, perubahan yang terfokus, serta hasil `npm run build` dan `npm test`. Pengelola memeriksa perubahan, dan CI yang diwajibkan harus lulus sebelum perubahan digabungkan. Jangan memasukkan data pelanggan, dokumen internal kantor, kredensial atau konfigurasi MCP global ke kode, contoh, issue, maupun pull request.

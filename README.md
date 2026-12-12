@@ -1,8 +1,10 @@
-# Flow Diagram Proses: ISO 5807
+# office-diagram
 
 [English](README.md) | [Bahasa Indonesia](README.id.md)
 
 Create flowcharts, system architecture diagrams, sequence diagrams, and ERDs through your AI assistant. This local MCP server arranges the diagram, checks the connections, and saves SVG files you can edit in Figma or HTML files you can print.
+
+Flowcharts use ISO 5807 symbols. Architecture diagrams use the C4 model, sequence diagrams use basic UML notation, and ERDs use Crow's Foot notation.
 
 MCP lets an AI application call tools on your computer. This project provides the diagram tools; you use them through an application such as Claude Desktop, Claude Code, Gemini CLI, or Antigravity.
 
@@ -14,13 +16,13 @@ The CRM examples use a design that is still in development, with the owner's per
 
 ## Install on Windows
 
-You need Node.js 24 or newer, npm, and an AI application that supports MCP servers over stdio. Installation and automatic registration have been tested on Windows. The download is source code, so you need to install its dependencies and build it first.
+You need Node.js 22 or newer, npm, and an AI application that supports MCP servers over stdio. Installation and automatic registration have been tested on Windows. The download is source code, so you need to install its dependencies and build it first.
 
 Open a terminal in the folder where you keep projects, then run:
 
 ```powershell
-git clone https://github.com/stiyanto/Flow-Diagram-Proses-ISO-5807.git
-cd Flow-Diagram-Proses-ISO-5807
+git clone https://github.com/stiyanto/office-diagram.git
+cd office-diagram
 npm ci --ignore-scripts
 npm run build
 npm test
@@ -116,9 +118,9 @@ For another client that supports stdio, add an entry in the format that client e
 ```json
 {
   "mcpServers": {
-    "iso-flowchart": {
+    "office-diagram": {
       "command": "C:\\Program Files\\nodejs\\node.exe",
-      "args": ["C:\\path\\to\\Flow-Diagram-Proses-ISO-5807\\dist\\index.js"]
+      "args": ["C:\\path\\to\\office-diagram\\dist\\index.js"]
     }
   }
 }
@@ -182,14 +184,16 @@ npm run verify:install
 
 `verify:artifacts` checks JSON, local Markdown links, selected secret patterns and Windows user-home paths in source/documentation. `verify:install` needs access to npm's registry. It creates an isolated temporary installation, builds it, runs its tests and audit, connects over stdio, generates an ERD and tests configuration backup/preservation without changing your global configuration.
 
-Run `npm run verify:workflow` before `npm run verify:gallery` to check the office scenario. [GitHub Actions](docs/ci.md) runs the checks on Windows/Node 24; [test reports](docs/reviews/review-report.md), [installation evidence](docs/reviews/install-verification.json), [gallery generation](docs/reviews/gallery-generation.json), and [browser evidence](docs/reviews/gallery-verification.json) are included.
+Run `npm run verify:workflow` before `npm run verify:gallery` to check the office scenario. [GitHub Actions](docs/ci.md) runs the checks on Windows and Ubuntu with Node 22 and 24; browser and release checks run on Windows. [test reports](docs/reviews/review-report.md), [installation evidence](docs/reviews/install-verification.json), [gallery generation](docs/reviews/gallery-generation.json), and [browser evidence](docs/reviews/gallery-verification.json) are included.
 
 The owner's [manual acceptance report](docs/reviews/manual-acceptance.json) records successful SVG import into Figma. The [release preparation report](docs/reviews/release-readiness.md) and [final review](docs/reviews/final-package-review.md) describe the checks and their scope.
 
-Version v0.1.1 is available on [GitHub Releases](https://github.com/stiyanto/Flow-Diagram-Proses-ISO-5807/releases/tag/v0.1.1). Read the [changelog](CHANGELOG.md) and [release notes](docs/releases/v0.1.1.md). To build a local source ZIP with checksums and an internal manifest, run `npm run release:prepare` on Windows PowerShell. The ZIP needs dependency installation and a build on the receiving machine. Run `npm run verify:release` to check its checksum and run installation/tests from that ZIP. These commands do not publish a release.
+Version v0.1.1 is available on [GitHub Releases](https://github.com/stiyanto/office-diagram/releases/tag/v0.1.1). Read the [changelog](CHANGELOG.md) and [release notes](docs/releases/v0.1.1.md). To build a local source ZIP with checksums and an internal manifest, run `npm run release:prepare` on Windows PowerShell. The ZIP needs dependency installation and a build on the receiving machine. Run `npm run verify:release` to check its checksum and run installation/tests from that ZIP. These commands do not publish a release.
 
 ## License and contributions
 
-The project code uses the [Apache License 2.0](LICENSE). ISO reference files and personal skill packages are not distributed with the public source and are not covered by the project's license. Local AI instructions and `.env` files are also excluded from Git.
+The project code uses the [Apache License 2.0](LICENSE). Copyright and attribution are recorded in [NOTICE](NOTICE). ISO reference files and personal skill packages are not distributed with the public source and are not covered by the project's license. Local AI instructions and `.env` files are also excluded from Git.
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for local setup and checks, and [SECURITY.md](SECURITY.md) to report a vulnerability privately.
 
 To suggest a change, make a fork (your own copy), work on a branch, then open a pull request. Include a small example that reproduces the problem and the results of `npm run build` and `npm test`. The maintainer reviews changes, and required CI checks must pass before merging. Do not include customer records, internal company documents, credentials or global MCP configuration in code, examples, issues or pull requests.

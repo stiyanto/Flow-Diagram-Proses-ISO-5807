@@ -4,7 +4,7 @@
 
 | Problem | What to check |
 | :--- | :--- |
-| The MCP server does not appear | Check Node 24+, run `npm ci --ignore-scripts`, `npm run build`, then `npm run register -- --check`. Restart your MCP application. |
+| The MCP server does not appear | Check Node 22+, run `npm ci --ignore-scripts`, `npm run build`, then `npm run register -- --check`. Restart your MCP application. |
 | The ERD tool is missing | Restart the MCP process or application so it reloads the tools. Check that the configuration points to the checkout you just built. |
 | The server looks idle | `node dist/index.js` waits for MCP JSON-RPC messages over stdio. It does not open a website. Try `npm run verify:workflow` to test the connection. |
 | You moved the project folder | Build and register from the new permanent location, then restart the application. |

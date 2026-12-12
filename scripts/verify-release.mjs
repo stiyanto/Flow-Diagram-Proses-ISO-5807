@@ -9,7 +9,7 @@ const manualAcceptance=JSON.parse(await readFile(path.join(root,'docs/reviews/ma
 const pkg=JSON.parse(await readFile(path.join(root,'package.json'),'utf8'));
 if(!/^\d+\.\d+\.\d+$/.test(pkg.version))throw new Error('Invalid source package version.');
 if(!process.env.npm_execpath||process.platform!=='win32')throw new Error('Use npm run verify:release on Windows.');
-const name=`Flow-Diagram-Proses-ISO-5807-${pkg.version}`,archive=path.join(root,'release',`${name}.zip`);
+const name=`office-diagram-${pkg.version}`,archive=path.join(root,'release',`${name}.zip`);
 const checksum=createHash('sha256').update(await readFile(archive)).digest('hex');
 const sidecar=(await readFile(`${archive}.sha256`,'utf8')).trim().split(/\s+/);
 if(sidecar[0]!==checksum||sidecar[1]!==`${name}.zip`)throw new Error('Release ZIP checksum/name mismatch.');
