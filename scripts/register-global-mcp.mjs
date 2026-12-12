@@ -8,9 +8,10 @@ import { fileURLToPath } from 'node:url';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const serverPath=path.join(root,'dist','index.js');
 const home=os.homedir(),appdata=process.env.APPDATA??path.join(home,'AppData','Roaming');
+const claudeConfigs=[path.join(home,'.claude.json'),...(process.env.CLAUDE_CONFIG_DIR?[path.join(process.env.CLAUDE_CONFIG_DIR,'.claude.json')]:[])];
 const defaults=[
  path.join(home,'.gemini','settings.json'),
- path.join(home,'.claude.json'),
+ ...new Set(claudeConfigs),
  path.join(appdata,'Claude','claude_desktop_config.json'),
  path.join(home,'.gemini','antigravity','mcp','mcp_config.json'),
 ];
