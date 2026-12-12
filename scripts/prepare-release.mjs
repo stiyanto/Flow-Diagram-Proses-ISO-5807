@@ -20,7 +20,7 @@ async function collect(relative){
  if(stat.isSymbolicLink())throw new Error(`Symlink not allowed in release: ${relative}`);
  if(stat.isDirectory()){for(const entry of await readdir(absolute))await collect(`${relative}/${entry}`);return;}
  if(forbidden.test(relative))throw new Error(`Private/reference artifact in source release: ${relative}`);
- if(!['LICENSE','NOTICE','.gitignore'].includes(relative)&&! /\.(?:ts|mjs|md|json|html|svg|png|yml|yaml)$/.test(relative))throw new Error(`Unexpected source release file type: ${relative}`);
+ if(!['LICENSE','NOTICE','.gitignore'].includes(relative)&&! /\.(?:ts|mjs|md|json|html|svg|png|jpe?g|yml|yaml)$/.test(relative))throw new Error(`Unexpected source release file type: ${relative}`);
  if(!stat.isFile())throw new Error(`Non-file release entry: ${relative}`);
  files.push(relative);
 }
