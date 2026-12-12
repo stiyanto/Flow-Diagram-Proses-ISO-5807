@@ -103,6 +103,8 @@ Portrait berarti kertas tegak. Landscape berarti kertas mendatar. Mulai dari A4 
 
 Pilih `A4-portrait`, `A4-landscape`, `A3-portrait`, `A3-landscape`, `F4-portrait`, `F4-landscape`, atau `auto`. F4 memakai ukuran yang tercantum di sini. Pilihan otomatis menentukan posisi berdasarkan dimensi diagram, lalu memilih A4 atau A3 berdasarkan skala. Pilihan bawaan ERD adalah A3 landscape.
 
+Ukuran dan posisi kertas memengaruhi lembar HTML cetak beserta skalanya; SVG mempertahankan dimensi dan posisi kanvas hasil tata letak.
+
 Margin cetak 8 mm. HTML menyesuaikan diagram agar masuk satu lembar. Jika muncul `density_warning`, diagram mungkin terlalu padat untuk ukuran tersebut. Pilih kertas lebih besar atau pecah diagram. Alur yang memanjang biasanya cocok portrait; banyak kolom, peserta komunikasi atau tabel biasanya cocok landscape. Mengganti ukuran kertas tidak memperbaiki garis yang bertabrakan.
 
 ## Lihat contoh hasil
@@ -188,7 +190,7 @@ Jalankan `npm run verify:workflow` sebelum `npm run verify:gallery` untuk menguj
 
 Pemilik repo mengonfirmasi impor SVG ke Figma berjalan mulus dalam [laporan penerimaan manual](docs/reviews/manual-acceptance.json). [Persiapan rilis](docs/reviews/release-readiness.md) dan [review final](docs/reviews/final-package-review.md) menjelaskan pemeriksaan beserta cakupannya.
 
-Versi v0.2.0 tersedia pada [GitHub Releases](https://github.com/stiyanto/office-diagram/releases/tag/v0.2.0). Baca [changelog](CHANGELOG.md) dan [catatan rilis](docs/releases/v0.2.0.md). Untuk membuat ZIP source lokal beserta checksum dan daftar file di dalamnya, jalankan `npm run release:prepare` pada Windows PowerShell. Mesin penerima tetap perlu memasang dependency dan melakukan build. Jalankan `npm run verify:release` untuk memeriksa checksum serta menguji instalasi/tes dari isi ZIP. Perintah-perintah tersebut tidak menerbitkan rilis.
+Rilis terbaru tersedia pada [GitHub Releases](https://github.com/stiyanto/office-diagram/releases/latest). Baca [changelog](CHANGELOG.md) dan catatan rilis di sana. Untuk membuat ZIP source lokal beserta checksum dan daftar file di dalamnya, jalankan `npm run release:prepare` pada Windows PowerShell. Mesin penerima tetap perlu memasang dependency dan melakukan build. Jalankan `npm run verify:release` untuk memeriksa checksum serta menguji instalasi/tes dari isi ZIP. Perintah-perintah tersebut tidak menerbitkan rilis.
 
 ## Lisensi dan cara berkontribusi
 

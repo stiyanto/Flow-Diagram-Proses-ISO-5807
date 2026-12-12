@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-11T23:17:14.795Z",
+  "checked_at": "2026-12-12T00:58:39.918Z",
   "scenario": "Scripted dummy office proposal approval; answers explicitly supplied by test fixture",
   "transport": "actual MCP stdio",
   "steps": [
