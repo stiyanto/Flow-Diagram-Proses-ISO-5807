@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.4
+
+- Logo ISO 5807 ditambahkan ke README dan ikut dalam source ZIP.
+- `release:prepare` menerima gambar JPEG (`.jpeg`/`.jpg`) dalam paket source.
+
 ## 0.2.3
 
 - Registrasi MCP juga menulis ke `$CLAUDE_CONFIG_DIR/.claude.json`, sehingga `office-diagram` muncul di sesi Claude Code yang memakai config directory kustom.
