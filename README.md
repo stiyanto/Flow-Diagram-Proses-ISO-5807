@@ -188,7 +188,7 @@ Run `npm run verify:workflow` before `npm run verify:gallery` to check the offic
 
 The owner's [manual acceptance report](docs/reviews/manual-acceptance.json) records successful SVG import into Figma. The [release preparation report](docs/reviews/release-readiness.md) and [final review](docs/reviews/final-package-review.md) describe the checks and their scope.
 
-Version v0.1.1 is available on [GitHub Releases](https://github.com/stiyanto/office-diagram/releases/tag/v0.1.1). Read the [changelog](CHANGELOG.md) and [release notes](docs/releases/v0.1.1.md). To build a local source ZIP with checksums and an internal manifest, run `npm run release:prepare` on Windows PowerShell. The ZIP needs dependency installation and a build on the receiving machine. Run `npm run verify:release` to check its checksum and run installation/tests from that ZIP. These commands do not publish a release.
+Version v0.2.0 is available on [GitHub Releases](https://github.com/stiyanto/office-diagram/releases/tag/v0.2.0). Read the [changelog](CHANGELOG.md) and [release notes](docs/releases/v0.2.0.md). To build a local source ZIP with checksums and an internal manifest, run `npm run release:prepare` on Windows PowerShell. The ZIP needs dependency installation and a build on the receiving machine. Run `npm run verify:release` to check its checksum and run installation/tests from that ZIP. These commands do not publish a release.
 
 ## License and contributions
 

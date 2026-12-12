@@ -188,7 +188,7 @@ Jalankan `npm run verify:workflow` sebelum `npm run verify:gallery` untuk menguj
 
 Pemilik repo mengonfirmasi impor SVG ke Figma berjalan mulus dalam [laporan penerimaan manual](docs/reviews/manual-acceptance.json). [Persiapan rilis](docs/reviews/release-readiness.md) dan [review final](docs/reviews/final-package-review.md) menjelaskan pemeriksaan beserta cakupannya.
 
-Versi v0.1.1 tersedia pada [GitHub Releases](https://github.com/stiyanto/office-diagram/releases/tag/v0.1.1). Baca [changelog](CHANGELOG.md) dan [catatan rilis](docs/releases/v0.1.1.md). Untuk membuat ZIP source lokal beserta checksum dan daftar file di dalamnya, jalankan `npm run release:prepare` pada Windows PowerShell. Mesin penerima tetap perlu memasang dependency dan melakukan build. Jalankan `npm run verify:release` untuk memeriksa checksum serta menguji instalasi/tes dari isi ZIP. Perintah-perintah tersebut tidak menerbitkan rilis.
+Versi v0.2.0 tersedia pada [GitHub Releases](https://github.com/stiyanto/office-diagram/releases/tag/v0.2.0). Baca [changelog](CHANGELOG.md) dan [catatan rilis](docs/releases/v0.2.0.md). Untuk membuat ZIP source lokal beserta checksum dan daftar file di dalamnya, jalankan `npm run release:prepare` pada Windows PowerShell. Mesin penerima tetap perlu memasang dependency dan melakukan build. Jalankan `npm run verify:release` untuk memeriksa checksum serta menguji instalasi/tes dari isi ZIP. Perintah-perintah tersebut tidak menerbitkan rilis.
 
 ## Lisensi dan cara berkontribusi
 
