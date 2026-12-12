@@ -1,6 +1,6 @@
 {
   "name": "office-diagram",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "MCP server for ISO 5807 flowcharts, C4 architecture, UML sequence and Crow's Foot ERD diagrams exported as editable SVG and printable HTML.",
   "license": "Apache-2.0",
   "private": true,

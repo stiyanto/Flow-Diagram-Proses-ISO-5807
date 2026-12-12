@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.3
+
+- Registrasi MCP juga menulis ke `$CLAUDE_CONFIG_DIR/.claude.json`, sehingga `office-diagram` muncul di sesi Claude Code yang memakai config directory kustom.
+
 ## 0.2.2
 
 - `npm test` membangun `dist/` lebih dulu sehingga tes berjalan di checkout bersih.
