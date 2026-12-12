@@ -154,3 +154,14 @@ describe('Engine A swimlane layout', () => {
     expect(verifyLayoutGeometry(layout).ok).toBe(true);
   });
 
+  it('warns when an edge segment is closer than 8px to a box', async () => {
+    const validation = validateAndNormalizeSpec(getFlowchartTemplate('iso9001_sop_swimlane'), {});
+    const layout = await layoutFlowchart(validation.normalizedSpec);
+    const node = layout.nodes.find(n => n.id === 'submit')!;
+    const bad = {
+      ...layout,
+      edges: [...layout.edges, { ...layout.edges[0]!, id: 'too-close', source: 'revise', target: 'submit', points: [{ x: node.x - 20, y: node.y + node.height / 2 }, { x: node.x - 20, y: node.y - 7.6 }, { x: node.x + node.width + 20, y: node.y - 7.6 }, { x: node.x + node.width + 20, y: node.y + node.height / 2 }] }],
+    };
+    expect(verifyLayoutGeometry(bad).warnings.some(w => w.includes('runs too close to node submit'))).toBe(true);
+  });
+

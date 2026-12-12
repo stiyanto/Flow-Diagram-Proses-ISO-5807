@@ -40,6 +40,7 @@
   "author": "stiyanto",
   "scripts": {
     "build": "tsc -p tsconfig.json",
+    "pretest": "npm run build",
     "test": "vitest run",
     "register": "node scripts/register-global-mcp.mjs",
     "verify:install": "node scripts/verify-install.mjs",
